@@ -4,7 +4,7 @@ import {
 } from "../interfaces"
 import { ObjectWriter } from "./ObjectWriter"
 import {
-  applyDefaults, isArray, isObject, forEachObject, isEmpty
+  applyDefaults, isArray, isObject
 } from "@oozcitak/util"
 import { Node } from "@oozcitak/dom/lib/dom/interfaces"
 import { BaseWriter } from "./BaseWriter"
@@ -85,14 +85,15 @@ export class YAMLWriter extends BaseWriter<YAMLWriterOptions, string> {
         markup += this._beginLine(options, level, true)
         if (!isObject(val)) {
           markup += this._val(val) + this._endLine(options)
-        } else if (isEmpty(val)) {
+        } else if (this._isEmpty(val)) {
           markup += '""' + this._endLine(options)
         } else {
           markup += this._convertObject(val, options, level, true)
         }
       }
     } else /* if (isObject(obj)) */ {
-      forEachObject(obj, (key, val) => {
+      for (const key of Object.keys(obj)) {
+        const val = obj[key]
         if (suppressIndent) {
           markup += this._key(key)
           suppressIndent = false
@@ -101,13 +102,13 @@ export class YAMLWriter extends BaseWriter<YAMLWriterOptions, string> {
         }
         if (!isObject(val) && !isArray(val)) {
           markup += ' ' + this._val(val) + this._endLine(options)
-        } else if (isEmpty(val)) {
+        } else if (this._isEmpty(val)) {
           markup += ' ""' + this._endLine(options)
         } else {
           markup += this._endLine(options) +
             this._convertObject(val, options, level + 1)
         }
-      }, this)
+      }
     }
     return markup
   }
@@ -153,6 +154,15 @@ export class YAMLWriter extends BaseWriter<YAMLWriterOptions, string> {
    */
   private _val(val: string): string {
     return JSON.stringify(val)
+  }
+
+  /**
+   * Determines if an array or object is empty. Unlike the generic helper,
+   * this does not call `hasOwnProperty` on the object itself, which may be
+   * shadowed by an element named `hasOwnProperty`.
+   */
+  private _isEmpty(val: any): boolean {
+    return isArray(val) ? val.length === 0 : Object.keys(val).length === 0
   }
 
 }

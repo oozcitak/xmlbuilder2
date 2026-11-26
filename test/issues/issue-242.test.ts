@@ -50,3 +50,17 @@ $$.suite('Object property names (#242)', () => {
     })
   }
 })
+
+$$.suite('Object property names (#242) - YAML and attributes', () => {
+  for (const name of ['toString', 'hasOwnProperty', '__proto__']) {
+    $$.test(`YAML output preserves ${name} element`, () => {
+      const yaml = $$.create(`<a><x>1</x><${name}>3</${name}></a>`).end({ format: 'yaml' })
+      $$.equal(yaml, `---\n"a":\n  "x": "1"\n  "${name}": "3"`)
+    })
+    $$.test(`preserves ${name} as a second attribute`, () => {
+      const obj = $$.create(`<a x="1" ${name}="v"/>`).end({ format: 'object' }) as any
+      $$.deepEqual(Object.keys(obj.a), ['@x', '@' + name])
+      $$.deepEqual(Object.keys($$.create(`<a x="1" ${name}="v"/>`).end({ format: 'object', group: true }) as any), ['a'])
+    })
+  }
+})

@@ -329,7 +329,9 @@ export class ObjectWriter extends BaseWriter<ObjectWriterOptions, XMLSerializedA
       const lastItem = this._currentList[this._currentList.length - 1]
       /* istanbul ignore else */
       if (this._isAttrNode(lastItem)) {
-        lastItem["@"][name] = value
+        Object.defineProperty(lastItem["@"], name, {
+          value: value, enumerable: true, configurable: true, writable: true
+        })
       } else {
         this._currentList.push({ "@": { [name]: value } })
       }
