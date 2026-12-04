@@ -22,6 +22,7 @@ $$.suite('XMLStream options', () => {
     $$.deepEqual(options.offset, 0)
     $$.deepEqual(options.width, 0)
     $$.deepEqual(options.allowEmptyTags, false)
+    $$.deepEqual(options.indentTextOnlyNodes, false)
     $$.deepEqual(options.spaceBeforeSlash, false)
     $$.deepEqual(options.defaultNamespace, {
       ele: undefined,
@@ -94,6 +95,24 @@ $$.suite('XMLStream options', () => {
     await $$.expectCBResult(xmlStream, $$.t`
       <root>
         <node></node>
+      </root>`)
+  })
+
+  $$.test('indentTextOnlyNodes', async () => {
+    const xmlStream = $$.createCB({ prettyPrint: true })
+    xmlStream.ele('root').ele('node').txt('text').end()
+    await $$.expectCBResult(xmlStream, $$.t`
+      <root>
+        <node>text</node>
+      </root>`)
+
+    const indented = $$.createCB({ prettyPrint: true, indentTextOnlyNodes: true })
+    indented.ele('root').ele('node').txt('text').end()
+    await $$.expectCBResult(indented, $$.t`
+      <root>
+        <node>
+          text
+        </node>
       </root>`)
   })
 

@@ -58,6 +58,9 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
   }
   /** @inheritdoc */
   text(data: string): string {
+    if (this._writerOptions.prettyPrint && this._writerOptions.indentTextOnlyNodes) {
+      return this._beginLine() + data
+    }
     return data
   }
   /** @inheritdoc */
@@ -95,7 +98,7 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
   }
   /** @inheritdoc */
   closeTag(name: string, hasTextPayload?: boolean): string {
-    const ending = hasTextPayload ? '' : this._beginLine();
+    const ending = (hasTextPayload && !this._writerOptions.indentTextOnlyNodes) ? '' : this._beginLine();
     return ending + "</" + name + ">";
   }
   /** @inheritdoc */
