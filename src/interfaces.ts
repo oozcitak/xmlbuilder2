@@ -41,7 +41,8 @@ export interface XMLBuilderOptions {
   ignoreConverters: boolean
 
   /**
-   * Whether whitespace-only text nodes are skipped or not.
+   * Whether whitespace-only text nodes are skipped while parsing XML strings.
+   * Defaults to `true`.
    */
   skipWhitespaceOnlyText: boolean
 

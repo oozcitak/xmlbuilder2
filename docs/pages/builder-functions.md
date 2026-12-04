@@ -197,14 +197,14 @@ ___
 The `convert` function converts an XML document into a given format. See
 [below]({{ site.baseurl }}{% link pages/builder-functions.md %}#builder-options)
 and [serialization settings]({{ site.baseurl }}{% link pages/serialization.md %}#serialization-settings)
-for the options arguments. The input of the `convert` function should be a string containing an XML 
+for the options arguments. The input of the `convert` function should be a string containing an XML
 document in either XML or JSON format or a JS object representing XML nodes.
 
 <details markdown="1">
 <summary><code><strong>convert</strong>(<code>builderOptions</code>: object, <code>contents</code>: string | object, <code>convertOptions</code>: object)</code></summary>
 <br/>
 
-Converts an XML document by parsing the `contents` argument with the given 
+Converts an XML document by parsing the `contents` argument with the given
 `builderOptions` and returns the result formatted with the given `convertOptions`.
 
 * `builderOptions` - builder options
@@ -229,7 +229,7 @@ console.log(obj);
 <summary><code><strong>convert</strong>(<code>contents</code>: string | object, <code>convertOptions</code>: object)</code></summary>
 <br/>
 
-Converts an XML document by parsing the `contents` argument with the default 
+Converts an XML document by parsing the `contents` argument with the default
 builder options and returns the result formatted with the given `convertOptions`.
 
 * `contents` - a string containing an XML document in either XML or JSON format or a JS object representing nodes to insert
@@ -253,7 +253,7 @@ console.log(obj);
 <summary><code><strong>convert</strong>(<code>builderOptions</code>: object, <code>contents</code>: string | object)</code></summary>
 <br/>
 
-Converts an XML document into the default output format by parsing the `contents` 
+Converts an XML document into the default output format by parsing the `contents`
 argument with the given `builderOptions` and returns the result.
 The default output format is `'xml'` which returns an XML document string.
 
@@ -276,7 +276,7 @@ console.log(xml);
 <summary><code><strong>convert</strong>(<code>contents</code>: string | object)</code></summary>
 <br/>
 
-Converts an XML document into the default output format by parsing the `contents` 
+Converts an XML document into the default output format by parsing the `contents`
 argument with the default builder options and returns the result.
 The default output format is `'xml'` which returns an XML document string.
 
@@ -374,6 +374,7 @@ ___
 * `keepNullNodes` - whether nodes with `null` and `undefined` values will be kept or ignored: `true` or `false`. Defaults to `false`, which silently ignores nodes with `null` and `undefined` values. When set to `true`, `null` will be treated as an empty string.
 * `keepNullAttributes` - whether attributes with `null` and `undefined` values will be kept or ignored: `true` or `false`. Defaults to `false`, which silently ignores attributes with `null` and `undefined` values. When set to `true`, `null` will be treated as an empty string.
 * `ignoreConverters` - whether converter strings will be ignored when converting JS objects: `true` or `false`. Defaults to `false`.
+* `skipWhitespaceOnlyText` - whether whitespace-only text nodes are skipped while parsing XML strings: `true` or `false`. Defaults to `true`, which drops text nodes that contain only whitespace, e.g. the space in `<b>bold</b> <i>italic</i>`.
 * `convert` - an object defining converter strings. Default converter strings are described below.
   - `att` -  when prepended to a JS object key, converts its key-value pair to an attribute. Defaults to `'@'`.
   - `ins` - when prepended to a JS object key, converts its value to a processing instruction node. Defaults to `'?'`.
