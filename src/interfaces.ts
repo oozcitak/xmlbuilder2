@@ -1408,6 +1408,20 @@ export type XMLCBWriterOptions = BaseCBWriterOptions & {
    */
   allowEmptyTags: boolean
   /**
+   * Indents contents of text-only element nodes. Defaults to `false` which
+   * keeps a text node on the same line with its containing element node, e.g.
+   * ```xml
+   * <node>some text</node>
+   * ```
+   * Otherwise, it will be printed on a new line. e.g.
+   * ```xml
+   * <node>
+   *   some text
+   * </node>
+   * ```
+   */
+  indentTextOnlyNodes: boolean
+  /**
    * Inserts a space character before the slash character of self-closing tags.
    * Defaults to `false`. With this options set to `true`, a space character
    * will be inserted before the slash character of self-closing tags, e.g.
@@ -1487,6 +1501,7 @@ export const DefaultXMLBuilderCBOptions: Partial<XMLBuilderCBOptions> = {
   offset: 0,
   width: 0,
   allowEmptyTags: false,
+  indentTextOnlyNodes: false,
   spaceBeforeSlash: false,
   keepNullNodes: false,
   keepNullAttributes: false,
