@@ -97,6 +97,9 @@ export class XMLReader extends BaseReader<string> {
             }
           }
 
+          // the xml prefix is implicitly bound
+          if (prefix === "xml") namespace = infraNamespace.XML
+
           // create the DOM element node
           const elementNode = (namespace !== null ?
             this.element(context, namespace, elementName) :
@@ -120,6 +123,8 @@ export class XMLReader extends BaseReader<string> {
               if (attNamespace === null) {
                 attNamespace = nsDeclarations[attPrefix] || null
               }
+              // the xml prefix is implicitly bound
+              if (attPrefix === "xml") attNamespace = infraNamespace.XML
             }
 
             if (attNamespace !== null)
