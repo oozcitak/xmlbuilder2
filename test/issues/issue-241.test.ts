@@ -6,7 +6,8 @@ $$.suite('Replicate issue #241 - parsed XML whitespace', () => {
     const root = doc.root().node
     $$.equal(root.getAttribute('b'), 'x y z w v\t')
     $$.equal(root.textContent, 'p\nq\nr\r\n')
-    $$.equal(doc.end({ headless: true }), '<a b="x y z w v&#9;">p\nq\nr\r\n</a>')
+    $$.equal(doc.end({ headless: true }), '<a b="x y z w v&#9;">p\nq\nr&#13;\n</a>')
+    $$.equal($$.create(doc.end({ headless: true })).root().node.textContent, 'p\nq\nr\r\n')
   })
 
   $$.test('preserves encoded tab, LF and CR attributes with single or double quotes', () => {
@@ -47,7 +48,7 @@ $$.suite('Replicate issue #241 - parsed XML whitespace', () => {
     for (const doc of [$$.create({ a: { '@b': value, '#': value } }), $$.create().ele('a').att('b', value).txt(value)]) {
       $$.equal(doc.root().node.getAttribute('b'), value)
       $$.equal(doc.root().node.textContent, value)
-      $$.equal(doc.end({ headless: true }), '<a b="x&#9;y&#10;z&#13;&#10;w&#13;v">x\ty\nz\r\nw\rv</a>')
+      $$.equal(doc.end({ headless: true }), '<a b="x&#9;y&#10;z&#13;&#10;w&#13;v">x\ty\nz&#13;\nw&#13;v</a>')
     }
   })
 })
