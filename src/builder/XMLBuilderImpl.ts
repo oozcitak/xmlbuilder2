@@ -121,6 +121,18 @@ export class XMLBuilderImpl implements XMLBuilder {
   }
 
   /** @inheritdoc */
+  eleBefore(p1: string | null | ExpandObject, p2?: AttributesObject | string,
+    p3?: AttributesObject): XMLBuilder {
+    return this._eleSibling(this._domNode, p1, p2, p3)
+  }
+
+  /** @inheritdoc */
+  eleAfter(p1: string | null | ExpandObject, p2?: AttributesObject | string,
+    p3?: AttributesObject): XMLBuilder {
+    return this._eleSibling(this._domNode.nextSibling, p1, p2, p3)
+  }
+
+  /** @inheritdoc */
   remove(): XMLBuilder {
     const parent = this.up()
     parent.node.removeChild(this.node)
@@ -613,6 +625,33 @@ export class XMLBuilderImpl implements XMLBuilder {
     }
 
     return (this.doc() as XMLBuilderImpl)._serialize(writerOptions)
+  }
+
+  /**
+   * Creates new nodes with `ele` and moves them in front of the given
+   * reference node.
+   *
+   * @param ref - reference node; `null` leaves new nodes at the end
+   */
+  private _eleSibling(ref: Node | null, p1: any, p2?: any, p3?: any): XMLBuilder {
+    const parent = this.up() as XMLBuilderImpl
+    const parentNode = parent.node
+    const lastChild = parentNode.lastChild
+
+    const result = parent.ele(p1, p2, p3)
+
+    // `ele` appended the new nodes at the end; move them next to this node
+    const added: Node[] = []
+    let child = lastChild ? lastChild.nextSibling : parentNode.firstChild
+    while (child) {
+      added.push(child)
+      child = child.nextSibling
+    }
+    for (const node of added) {
+      parentNode.insertBefore(node, ref)
+    }
+
+    return result
   }
 
   /**
