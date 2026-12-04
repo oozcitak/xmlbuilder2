@@ -30,7 +30,7 @@
   "dependencies": {
     "@oozcitak/dom": "^3.0.0",
     "@oozcitak/infra": "^3.0.0",
-    "@oozcitak/util": "^11.0.0",
+    "@oozcitak/util": "^11.0.3",
     "js-yaml": "^4.1.1"
   },
   "devDependencies": {
