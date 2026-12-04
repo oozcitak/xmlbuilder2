@@ -19,7 +19,7 @@ Creates or updates an attribute node and adds it into its parent element node.
 <summary><code><strong>att</strong>(<code>namespace</code>: string, <code>name</code>: string, <code>value</code>: string)</code></summary>
 <br/>
 
-Creates or updates an element attribute with the given namespace URI, name and
+Creates or updates an element attribute with the given namespace URI, name and 
 value and returns its parent element node. If an attribute with the same namespace
 URI and name exists, its value will be updated, otherwise a new attribute
 will be created.
@@ -45,7 +45,7 @@ console.log(root.end({ prettyPrint: true }));
 <summary><code><strong>att</strong>(<code>name</code>: string, <code>value</code>: string)</code></summary>
 <br/>
 
-Creates or updates an element attribute with the given name and value returns
+Creates or updates an element attribute with the given name and value returns 
 its parent element node. If an attribute with the same name exists, its value
 will be updated, otherwise a new attribute will be created.
 
@@ -69,7 +69,7 @@ console.log(root.end({ prettyPrint: true }));
 <summary><code><strong>att</strong>(<code>obj</code>: object)</code></summary>
 <br/>
 
-Creates element attributes from each key/value pair of the given object and
+Creates element attributes from each key/value pair of the given object and 
 returns the parent element node.
 
 * `obj` - a JS object containing element attributes and values
@@ -192,7 +192,7 @@ Creates a new DocType node and inserts it into the document.
 ```js
 const { create } = require('xmlbuilder2');
 
-const root = create().ele('HTML').dtd({
+const root = create().ele('HTML').dtd({ 
   pubID: '-//W3C//DTD HTML 4.01//EN',
   sysID: 'http://www.w3.org/TR/html4/strict.dtd'} );
 console.log(root.end({ prettyPrint: true }));
@@ -222,7 +222,7 @@ Creates a new element node, appends it to the list of child nodes and returns th
 <summary><code><strong>ele</strong>(<code>namespace</code>: string, <code>name</code>: string, <code>attributes</code>?: object)</code></summary>
 <br/>
 
-Creates a new element node with the given namespace URI, tag name and
+Creates a new element node with the given namespace URI, tag name and 
 attributes and returns it.
 
 * `namespace` - namespace URI
@@ -250,7 +250,7 @@ console.log(child.end({ prettyPrint: true }));
 <summary><code><strong>ele</strong>(<code>name</code>: string, <code>attributes</code>?: object)</code></summary>
 <br/>
 
-Creates a new element node with the given tag name and attributes and returns
+Creates a new element node with the given tag name and attributes and returns 
 it.
 
 * `name` - tag name
@@ -321,27 +321,6 @@ console.log(doc.end({ prettyPrint: true }));
 ```
 </details>
 
-###  eleBefore, eleAfter
-
-Creates new element nodes and inserts them immediately before (`eleBefore`) or
-after (`eleAfter`) the current node. Both functions accept the same arguments as `ele`.
-
-```js
-const { create } = require('xmlbuilder2');
-
-const doc = create('<parent><child1/><child2/></parent>');
-doc.root().first().eleAfter('sibling');
-console.log(doc.end({ prettyPrint: true }));
-```
-```xml
-<?xml version="1.0"?>
-<parent>
-  <child1/>
-  <sibling/>
-  <child2/>
-</parent>
-```
-
 ___
 
 ###  import
@@ -350,7 +329,7 @@ Imports a node as a child node of this node. Descendant nodes and
 attributes will also be imported. Returns the current element node.
 
 {% capture cb_note %}
-  The node will be cloned before being imported and this clone will be
+  The node will be cloned before being imported and this clone will be 
   inserted into the document; not the original node.
 {% endcapture %}
 {% include note.html content=cb_note %}
@@ -358,7 +337,7 @@ attributes will also be imported. Returns the current element node.
 {% capture cb_note %}
   If the imported node is a document, its document element node will be
   imported. If the imported node is a document fragment, its child nodes will be
-  imported.
+  imported. 
 {% endcapture %}
 {% include note.html content=cb_note %}
 
