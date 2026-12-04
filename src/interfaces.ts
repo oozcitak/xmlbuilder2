@@ -702,6 +702,70 @@ export interface XMLBuilder {
   ele(content: string): XMLBuilder
 
   /**
+   * Creates new element node(s) and inserts them before this node. Accepts the
+   * same arguments as `ele`.
+   *
+   * @returns the new element node
+   */
+  eleBefore(namespace: string | null, name: string, attributes?: AttributesObject): XMLBuilder
+
+  /**
+   * Creates new element node(s) and inserts them before this node. Accepts the
+   * same arguments as `ele`.
+   *
+   * @returns the new element node
+   */
+  eleBefore(name: string, attributes?: AttributesObject): XMLBuilder
+
+  /**
+   * Creates new element node(s) and inserts them before this node. Accepts the
+   * same arguments as `ele`.
+   *
+   * @returns the last top level element node created
+   */
+  eleBefore(obj: ExpandObject): XMLBuilder
+
+  /**
+   * Creates new element node(s) and inserts them before this node. Accepts the
+   * same arguments as `ele`.
+   *
+   * @returns the last top level element node created
+   */
+  eleBefore(content: string): XMLBuilder
+
+  /**
+   * Creates new element node(s) and inserts them after this node. Accepts the
+   * same arguments as `ele`.
+   *
+   * @returns the new element node
+   */
+  eleAfter(namespace: string | null, name: string, attributes?: AttributesObject): XMLBuilder
+
+  /**
+   * Creates new element node(s) and inserts them after this node. Accepts the
+   * same arguments as `ele`.
+   *
+   * @returns the new element node
+   */
+  eleAfter(name: string, attributes?: AttributesObject): XMLBuilder
+
+  /**
+   * Creates new element node(s) and inserts them after this node. Accepts the
+   * same arguments as `ele`.
+   *
+   * @returns the last top level element node created
+   */
+  eleAfter(obj: ExpandObject): XMLBuilder
+
+  /**
+   * Creates new element node(s) and inserts them after this node. Accepts the
+   * same arguments as `ele`.
+   *
+   * @returns the last top level element node created
+   */
+  eleAfter(content: string): XMLBuilder
+
+  /**
    * Removes this node from the XML document.
    *
    * @returns parent element node
