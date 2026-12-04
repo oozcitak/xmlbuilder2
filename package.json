@@ -49,7 +49,7 @@
     "core-js": "^3.45.1",
     "es6-proxy-polyfill": "^2.1.1",
     "node-polyfill-webpack-plugin": "^4.1.0",
-    "glob": "^11.0.3",
+    "glob": "^15.0.0",
     "harmony-reflect": "^1.6.2",
     "publint": "^0.3.15",
     "ts-loader": "^9.5.4",
