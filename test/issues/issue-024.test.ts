@@ -9,8 +9,8 @@ $$.suite("Replicate issue", () => {
 
     $$.deepEqual(root.end({ headless: true, prettyPrint: true, newline: '\r\n' }),
     '<parent text="Hello &#13;&#10;">\r\n' +
-    '  <child>Line 1\r\n' +
-    'Line 2\r\n' +
+    '  <child>Line 1&#13;\n' +
+    'Line 2&#13;\n' +
     'Line 3</child>\r\n' +
     '</parent>'
     )

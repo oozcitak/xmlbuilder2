@@ -35,20 +35,23 @@ export const decodeNumberedEntityRegex = /&#(?:x([a-fA-F0-9]+)|([0-9]+));/g;
 
 /* Regex patterns for serializing XML
  * ----------------------------------
- * For the value of text nodes; `&`, `<` and `>` are encoded into predefined entitites, other characters are left as-is.
+ * For the value of text nodes; `&`, `<` and `>` are encoded into predefined entitites and `\r` is encoded into a numeric
+ * character reference (a literal CR would be normalized to LF when parsed), other characters are left as-is.
  *
  * | Value | Encoded Value |
  * |-------|---------------|
  * | `&`   | `&amp;`       |
  * | `<`   | `&lt;`        |
  * | `>`   | `&gt;`        |
+ * | `\r`  | `&#13;`       |
  *
  * & is handled by the nonEntityAmpersandRegex above.
  */
-export const encodeTextValueRegex = /<|>/g
+export const encodeTextValueRegex = /<|>|\r/g
 export const encodeTextValueLookup: { [key: string]: string } = {
   "<": "&lt;",
   ">": "&gt;",
+  "\r": "&#13;",
 }
 
 /* For the value of attribute nodes, `&`, `<`, `>` and `"` are encoded (apostrophe is not encoded since attribute values
