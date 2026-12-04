@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented in this file. This project adheres to [Semantic Versioning](http://semver.org/#semantic-versioning-200).
 
+## [4.1.0] - 2026-12-04
+
+### Features
+
+- Added `eleBefore` and `eleAfter` functions to insert new element nodes before or after the current node (see [#111](https://github.com/oozcitak/xmlbuilder2/issues/111)).
+- Added the `indentTextOnlyNodes` option to the callback builder's XML writer (see [#94](https://github.com/oozcitak/xmlbuilder2/issues/94)).
+- Documented the `skipWhitespaceOnlyText` builder option, which preserves whitespace-only text nodes such as the space between `</b> <i>` (see [#136](https://github.com/oozcitak/xmlbuilder2/issues/136)).
+
+### Bug Fixes
+
+- Character and entity references are now decoded in a single pass.
+- Fixed escaping of the carriage return character in text nodes.
+- Whitespace in parsed text and attribute values is normalized before references are decoded.
+- The `xml` prefix is now bound to the XML namespace when parsing.
+- Fixed default namespace handling for prefixed XML names.
+- DOCTYPE system identifiers that contain a quotation mark are now quoted with apostrophes.
+- Property names that match `Object.prototype` members are now preserved in object and YAML output.
+- Compiled `lib` files are emitted as CommonJS.
+- Updated dependencies.
+
 ## [4.0.3] - 2025-11-01
 
 ### Bug Fixes
