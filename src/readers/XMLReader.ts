@@ -65,8 +65,7 @@ export class XMLReader extends BaseReader<string> {
         case TokenType.Text:
           if(context.node.nodeType === NodeType.Document) break
           const text = <TextToken>token
-          // Normalize literal line endings before decoding character references.
-          context = this.text(context, this._decodeText(this.sanitize(text.data.replace(/\r\n?/g, "\n")))) || context
+          context = this.text(context, this._decodeText(this.sanitize(text.data))) || context
           break
         case TokenType.Element:
           const element = <ElementToken>token
@@ -78,12 +77,11 @@ export class XMLReader extends BaseReader<string> {
 
           // override namespace if there is a namespace declaration
           // attribute
-          // also lookup namespace declaration attributes. Literal attribute
-          // whitespace is normalized before decoding references, not after.
+          // also lookup namespace declaration attributes
           const nsDeclarations: { [key: string]: string } = {}
           for (let [attName, attValue] of element.attributes) {
             attName = this.sanitize(attName)
-            attValue = this.sanitize(attValue.replace(/\r\n?|\n|\t/g, " "))
+            attValue = this.sanitize(attValue)
             if (attName === "xmlns") {
               if (prefix === null) {
                 namespace = attValue
@@ -112,7 +110,7 @@ export class XMLReader extends BaseReader<string> {
           // assign attributes
           for (let [attName, attValue] of element.attributes) {
             attName = this.sanitize(attName)
-            attValue = this.sanitize(attValue.replace(/\r\n?|\n|\t/g, " "))
+            attValue = this.sanitize(attValue)
             const [attPrefix, attLocalName] = namespace_extractQName(attName)
             let attNamespace: string | null = null
             if (attPrefix === "xmlns" || (attPrefix === null && attLocalName === "xmlns")) {

@@ -36,10 +36,10 @@ $$.suite('Replicate issue #241 - parsed XML whitespace', () => {
     $$.deepEqual(seen, ['x y\n', 'p\nq\r'])
   })
 
-  $$.test('keeps raw CDATA, comment and processing instruction values per the parsing contract', () => {
+  $$.test('normalizes line endings in CDATA, comment and processing instruction values', () => {
     const doc = $$.create('<a><![CDATA[x\r\ny\r]]><!--x\r\ny\r--><?p x\r\ny\r?></a>')
     const children = Array.from(doc.root().node.childNodes)
-    $$.deepEqual(children.map(node => node.textContent), ['x\r\ny\r', 'x\r\ny\r', 'x\r\ny\r'])
+    $$.deepEqual(children.map(node => node.textContent), ['x\ny\n', 'x\ny\n', 'x\ny\n'])
   })
 
   $$.test('keeps object and builder whitespace values and their attribute serialization', () => {

@@ -28,9 +28,10 @@
   ],
   "types": "./lib/index.d.ts",
   "dependencies": {
-    "@oozcitak/dom": "^3.0.0",
-    "@oozcitak/infra": "^3.0.0",
-    "@oozcitak/util": "^11.0.0",
+    "@oozcitak/dom": "^3.0.1",
+    "@oozcitak/infra": "^3.0.1",
+    "@oozcitak/url": "^4.0.1",
+    "@oozcitak/util": "^11.0.1",
     "js-yaml": "^4.1.1"
   },
   "devDependencies": {
