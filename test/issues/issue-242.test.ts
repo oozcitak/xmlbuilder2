@@ -64,3 +64,22 @@ $$.suite('Object property names (#242) - YAML and attributes', () => {
     })
   }
 })
+
+$$.suite('Object property names (#242) - well-formed XML attributes', () => {
+  for (const name of ['toString', 'valueOf', 'constructor', 'hasOwnProperty', '__proto__']) {
+    $$.test(`serializes a ${name} attribute with wellFormed`, () => {
+      $$.equal($$.create().ele('a').att(name, 'v').end({ headless: true, wellFormed: true }),
+        `<a ${name}="v"/>`)
+      $$.equal($$.create(`<a x="1" ${name}="v"/>`).end({ headless: true, wellFormed: true }),
+        `<a x="1" ${name}="v"/>`)
+      $$.equal($$.create().ele('urn:x', 'a').att(name, 'v').end({ headless: true, wellFormed: true }),
+        `<a xmlns="urn:x" ${name}="v"/>`)
+    })
+
+    $$.test(`rejects a duplicate ${name} attribute with wellFormed`, () => {
+      const ele = $$.create().ele('a').att(name, 'v').att('x', 'v')
+      Object.defineProperty((ele.node as any).attributes.item(1), 'localName', { value: name })
+      $$.throws(() => ele.end({ wellFormed: true }), /duplicate attributes/)
+    })
+  }
+})
