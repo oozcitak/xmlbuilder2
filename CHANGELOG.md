@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. This project adheres to [Semantic Versioning](http://semver.org/#semantic-versioning-200).
 
+## [5.0.0] - 2026-12-08
+
+### BREAKING CHANGES
+
+- Changed minimum required node.js version to 22.
+
 ## [4.1.0] - 2026-12-04
 
 ### Features
@@ -359,3 +365,5 @@ All notable changes to this project are documented in this file. This project ad
 [4.0.1]: https://github.com/oozcitak/xmlbuilder2/compare/v4.0.0...v4.0.1
 [4.0.2]: https://github.com/oozcitak/xmlbuilder2/compare/v4.0.1...v4.0.2
 [4.0.3]: https://github.com/oozcitak/xmlbuilder2/compare/v4.0.2...v4.0.3
+[4.1.0]: https://github.com/oozcitak/xmlbuilder2/compare/v4.0.3...v4.1.0
+[5.0.0]: https://github.com/oozcitak/xmlbuilder2/compare/v4.1.0...v5.0.0
