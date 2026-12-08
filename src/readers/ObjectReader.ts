@@ -103,7 +103,7 @@ export class ObjectReader extends BaseReader<ExpandObject> {
         } else if (isArray(val) || isSet(val)) {
           // expand list by creating child nodes
           forEachArray(val, item => {
-            const childNode: { [key: string]: any } = {}
+            const childNode: { [key: string]: any } = Object.create(null)
             childNode[key] = item
             lastChild = this.parse(node, childNode)
           }, this)

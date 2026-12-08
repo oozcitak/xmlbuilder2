@@ -78,7 +78,7 @@ export class XMLReader extends BaseReader<string> {
           // override namespace if there is a namespace declaration
           // attribute
           // also lookup namespace declaration attributes
-          const nsDeclarations: { [key: string]: string } = {}
+          const nsDeclarations: { [key: string]: string } = Object.create(null)
           for (let [attName, attValue] of element.attributes) {
             attName = this.sanitize(attName)
             attValue = this.sanitize(attValue)
