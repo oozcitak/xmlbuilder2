@@ -517,7 +517,7 @@ export class XMLBuilderImpl implements XMLBuilder {
   /** @inheritdoc */
   map<T>(callback: ((node: XMLBuilder, index: number, level: number) => T), self = false,
     recursive = false, thisArg?: any): T[] {
-    let result: T[] = []
+    const result: T[] = []
     this.each((node, index, level) =>
       result.push(callback.call(thisArg, node, index, level)),
       self, recursive
@@ -553,7 +553,7 @@ export class XMLBuilderImpl implements XMLBuilder {
   /** @inheritdoc */
   filter(predicate: ((node: XMLBuilder, index: number, level: number) => boolean), self = false,
     recursive = false, thisArg?: any): XMLBuilder[] {
-    let result: XMLBuilder[] = []
+    const result: XMLBuilder[] = []
     this.each((node, index, level) => {
       if (predicate.call(thisArg, node, index, level)) {
         result.push(node)
@@ -592,7 +592,7 @@ export class XMLBuilderImpl implements XMLBuilder {
 
   /** @inheritdoc */
   toArray(self = false, recursive = false): XMLBuilder[] {
-    let result: XMLBuilder[] = []
+    const result: XMLBuilder[] = []
     this.each(node => result.push(node), self, recursive)
     return result
   }

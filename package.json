@@ -35,27 +35,29 @@
     "js-yaml": "^4.1.1"
   },
   "devDependencies": {
-    "@types/node": "^24.7.0",
-    "tsx": "^4.20.6",
-    "typescript": "^5.9.3",
-    "@types/dedent": "^0.7.2",
-    "dedent": "^1.7.0",
-    "xmlbuilder": "^15.1.1",
-    "xpath": "^0.0.34",
     "@babel/preset-env": "^7.28.3",
     "@babel/runtime-corejs3": "7.10.3",
+    "@types/dedent": "^0.7.2",
     "@types/js-yaml": "^4.0.9",
+    "@types/node": "^24.7.0",
     "babel-loader": "^10.0.0",
     "core-js": "^3.45.1",
+    "dedent": "^1.7.0",
     "es6-proxy-polyfill": "^2.1.1",
-    "node-polyfill-webpack-plugin": "^4.1.0",
+    "eslint": "^10.16.0",
     "glob": "^15.0.0",
     "harmony-reflect": "^1.6.2",
+    "node-polyfill-webpack-plugin": "^4.1.0",
     "publint": "^0.3.15",
     "ts-loader": "^9.5.4",
     "ts-node": "^10.9.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
     "webpack": "^5.102.0",
-    "webpack-cli": "^6.0.1"
+    "webpack-cli": "^6.0.1",
+    "xmlbuilder": "^15.1.1",
+    "xpath": "^0.0.34"
   },
   "scripts": {
     "build": "tsc",
@@ -64,6 +66,7 @@
     "cover": "npm run build && mkdir -p coverage && tsx --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=./coverage/lcov.info test/**/*test.ts",
     "bench": "npm run build && cd benchmark && npm run bench",
     "publish-public": "npx publint && npm run build && npm run build-browser && npm publish --access public",
-    "servedocs": "cd docs && bundle exec jekyll serve"
+    "servedocs": "cd docs && bundle exec jekyll serve",
+    "lint": "eslint"
   }
 }

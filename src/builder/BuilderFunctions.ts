@@ -376,7 +376,7 @@ function isXMLBuilderCreateOptions(obj: any): obj is XMLBuilderCreateOptions {
 
   for (const key in obj) {
     /* istanbul ignore else */
-    if (obj.hasOwnProperty(key)) {
+    if (Object.prototype.hasOwnProperty.call(obj, key)) {
       if (!XMLBuilderOptionKeys.has(key)) return false
     }
   }

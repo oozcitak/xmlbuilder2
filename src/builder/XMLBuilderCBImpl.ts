@@ -390,9 +390,9 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
 
     let qualifiedName = ""
     let ignoreNamespaceDefinitionAttribute = false
-    let map = this._prefixMap.copy()
-    let localPrefixesMap: { [key: string]: string } = Object.create(null)
-    let localDefaultNamespace = this._recordNamespaceInformation(node, map, localPrefixesMap)
+    const map = this._prefixMap.copy()
+    const localPrefixesMap: { [key: string]: string } = Object.create(null)
+    const localDefaultNamespace = this._recordNamespaceInformation(node, map, localPrefixesMap)
     let inheritedNS = this._openTags.length === 0 ? null : this._openTags[this._openTags.length - 1][1]
     let ns = node.namespaceURI
     if (ns === null) ns = inheritedNS
@@ -520,7 +520,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
       return
     }
 
-    const [qualifiedName, ns, map, hasChildren, hasTextPayload] = lastEle
+    const [qualifiedName, , map, hasChildren, hasTextPayload] = lastEle
     /**
      * Restore original values of inherited namespace and prefix map.
      */
@@ -616,7 +616,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
       }
 
       if (requireWellFormed && localNameSet) localNameSet.set(attr.namespaceURI, attr.localName)
-      let attributeNamespace = attr.namespaceURI
+      const attributeNamespace = attr.namespaceURI
       let candidatePrefix: string | null = null
 
       if (attributeNamespace !== null) {
@@ -712,14 +712,14 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
     let defaultNamespaceAttrValue: string | null = null
 
     for (const attr of node.attributes) {
-      let attributeNamespace = attr.namespaceURI
-      let attributePrefix = attr.prefix
+      const attributeNamespace = attr.namespaceURI
+      const attributePrefix = attr.prefix
       if (attributeNamespace === infraNamespace.XMLNS) {
         if (attributePrefix === null) {
           defaultNamespaceAttrValue = attr.value
           continue
         } else {
-          let prefixDefinition = attr.localName
+          const prefixDefinition = attr.localName
           let namespaceDefinition: string | null = attr.value
           if (namespaceDefinition === infraNamespace.XML) {
             continue
@@ -751,7 +751,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
   private _generatePrefix(newNamespace: string | null,
     prefixMap: NamespacePrefixMap, prefixIndex: PrefixIndex): string {
 
-    let generatedPrefix = "ns" + prefixIndex.value
+    const generatedPrefix = "ns" + prefixIndex.value
     prefixIndex.value++
     prefixMap.set(generatedPrefix, newNamespace)
     return generatedPrefix

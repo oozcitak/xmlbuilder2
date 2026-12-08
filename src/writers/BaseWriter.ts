@@ -188,7 +188,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
        * serialize a node's namespaceURI (or the namespaceURI of one of node's
        * attributes). See the generate a prefix algorithm.
        */
-      let namespace: string | null = null
+      const namespace: string | null = null
       const prefixMap = new NamespacePrefixMap()
       prefixMap.set("xml", infraNamespace.XML)
       const prefixIndex: PrefixIndex = { value: 1 }
@@ -354,11 +354,11 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
     let qualifiedName = ''
     let skipEndTag = false
     let ignoreNamespaceDefinitionAttribute = false
-    let map = prefixMap.copy()
-    let localPrefixesMap: { [key: string]: string } = Object.create(null)
-    let localDefaultNamespace = this._recordNamespaceInformation(node, map, localPrefixesMap)
+    const map = prefixMap.copy()
+    const localPrefixesMap: { [key: string]: string } = Object.create(null)
+    const localDefaultNamespace = this._recordNamespaceInformation(node, map, localPrefixesMap)
     let inheritedNS = namespace
-    let ns = node.namespaceURI
+    const ns = node.namespaceURI
 
     /** 11. If inherited ns is equal to ns, then: */
     if (inheritedNS === ns) {
@@ -1166,7 +1166,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
        * 3.4. Let candidate prefix be null.
        */
       if (requireWellFormed && localNameSet) localNameSet.set(attr.namespaceURI, attr.localName)
-      let attributeNamespace = attr.namespaceURI
+      const attributeNamespace = attr.namespaceURI
       let candidatePrefix: string | null = null
 
       /** 3.5. If attribute namespace is not null, then run these sub-steps: */
@@ -1292,10 +1292,6 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
        * 3.7. If candidate prefix is not null, then append to result the
        * concatenation of candidate prefix with ":" (U+003A COLON).
        */
-      let attrName = ''
-      if (candidatePrefix !== null) {
-        attrName = candidatePrefix
-      }
 
       /**
        * 3.8. If the require well-formed flag is set (its value is true), and
@@ -1452,9 +1448,9 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
        */
 
       /** 2.1. Let attribute namespace be the value of attr's namespaceURI value. */
-      let attributeNamespace = attr.namespaceURI
+      const attributeNamespace = attr.namespaceURI
       /** 2.2. Let attribute prefix be the value of attr's prefix. */
-      let attributePrefix = attr.prefix
+      const attributePrefix = attr.prefix
 
       /** 2.3. If the attribute namespace is the XMLNS namespace, then: */
       if (attributeNamespace === infraNamespace.XMLNS) {
@@ -1474,7 +1470,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
            */
         } else {
           /** 2.3.2.1. Let prefix definition be the value of attr's localName. */
-          let prefixDefinition = attr.localName
+          const prefixDefinition = attr.localName
           /** 2.3.2.2. Let namespace definition be the value of attr's value. */
           let namespaceDefinition: string | null = attr.value
 
