@@ -10,6 +10,7 @@
         "isolatedModules": true,
         "newLine": "lf",
         "sourceMap": true,
+        "rootDir": "src",
         "outDir": "lib",
         "types": [ "node", "dedent" ]
   },
