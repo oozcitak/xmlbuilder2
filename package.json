@@ -21,7 +21,7 @@
   "browser": "./lib/xmlbuilder2.min.js",
   "type": "commonjs",
   "engines": {
-    "node": ">=20.0"
+    "node": ">=22.0"
   },
   "files": [
     "lib/**/*"
