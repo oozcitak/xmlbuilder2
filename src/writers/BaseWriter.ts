@@ -1350,7 +1350,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      */
     const result: [string | null, string | null, string, string][] = []
     const localNameSet: { [key: string]: boolean } | undefined =
-      requireWellFormed ? {} : undefined
+      requireWellFormed ? Object.create(null) : undefined
 
     /**
      * 3. Loop: For each attribute attr in element's attributes, in the order
