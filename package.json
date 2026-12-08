@@ -1,6 +1,6 @@
 {
   "name": "xmlbuilder2",
-  "version": "4.1.0",
+  "version": "5.0.0",
   "keywords": [
     "xml",
     "xmlbuilder"
@@ -28,10 +28,10 @@
   ],
   "types": "./lib/index.d.ts",
   "dependencies": {
-    "@oozcitak/dom": "^3.0.1",
-    "@oozcitak/infra": "^3.0.1",
-    "@oozcitak/url": "^4.0.1",
-    "@oozcitak/util": "^11.0.3",
+    "@oozcitak/dom": "^4.0.0",
+    "@oozcitak/infra": "^4.0.0",
+    "@oozcitak/url": "^5.0.0",
+    "@oozcitak/util": "^12.0.0",
     "js-yaml": "^4.1.1"
   },
   "devDependencies": {
