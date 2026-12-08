@@ -83,3 +83,28 @@ $$.suite('Object property names (#242) - well-formed XML attributes', () => {
     })
   }
 })
+
+$$.suite('Object property names (#242) - namespace prefixes and readers', () => {
+  for (const name of ['toString', 'constructor', 'hasOwnProperty', '__proto__']) {
+    $$.test(`keeps a ${name} namespace prefix declaration`, async () => {
+      $$.equal($$.create(`<${name}:x xmlns:${name}="urn:b"/>`).end({ headless: true }),
+        `<${name}:x xmlns:${name}="urn:b"/>`)
+      const xmlStream = $$.createCB()
+      xmlStream.ele('urn:b', `${name}:x`).att('http://www.w3.org/2000/xmlns/', `xmlns:${name}`, 'urn:b').up().end()
+      $$.equal(await xmlStream.promise, `<${name}:x xmlns:${name}="urn:b"/>`)
+    })
+
+    $$.test(`keeps an attribute with an undeclared ${name} prefix`, () => {
+      $$.equal($$.create(`<r ${name}:b="1"/>`).end({ headless: true }), `<r ${name}:b="1"/>`)
+    })
+
+    $$.test(`keeps an array under a ${name} key`, () => {
+      $$.equal($$.create(`{"r":{"${name}":["1","2"]}}`).end({ headless: true }),
+        `<r><${name}>1</${name}><${name}>2</${name}></r>`)
+    })
+
+    $$.test(`rejects an undefined ${name} namespace alias`, () => {
+      $$.throws(() => $$.create().ele(`@${name}`, 'x'), /Namespace alias `.*` is not defined/)
+    })
+  }
+})

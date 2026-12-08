@@ -760,7 +760,8 @@ export class XMLBuilderImpl implements XMLBuilder {
     } else if (namespace !== null && namespace[0] === "@") {
       // look-up namespace aliases
       const alias = namespace.slice(1)
-      namespace = this._options.namespaceAlias[alias]
+      namespace = Object.prototype.hasOwnProperty.call(this._options.namespaceAlias, alias) ?
+        this._options.namespaceAlias[alias] : undefined
       if (namespace === undefined) {
         throw new Error("Namespace alias `" + alias + "` is not defined. " + this._debugInfo())
       }

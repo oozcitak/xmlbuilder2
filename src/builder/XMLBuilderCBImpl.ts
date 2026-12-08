@@ -391,7 +391,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
     let qualifiedName = ""
     let ignoreNamespaceDefinitionAttribute = false
     let map = this._prefixMap.copy()
-    let localPrefixesMap: { [key: string]: string } = {}
+    let localPrefixesMap: { [key: string]: string } = Object.create(null)
     let localDefaultNamespace = this._recordNamespaceInformation(node, map, localPrefixesMap)
     let inheritedNS = this._openTags.length === 0 ? null : this._openTags[this._openTags.length - 1][1]
     let ns = node.namespaceURI

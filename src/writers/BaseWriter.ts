@@ -355,7 +355,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
     let skipEndTag = false
     let ignoreNamespaceDefinitionAttribute = false
     let map = prefixMap.copy()
-    let localPrefixesMap: { [key: string]: string } = {}
+    let localPrefixesMap: { [key: string]: string } = Object.create(null)
     let localDefaultNamespace = this._recordNamespaceInformation(node, map, localPrefixesMap)
     let inheritedNS = namespace
     let ns = node.namespaceURI
