@@ -23,6 +23,9 @@ entries:
     - title: Serialization
       url: /serialization.html
       output: web
+    - title: Custom Serializers
+      url: /custom-serializers.html
+      output: web
     - title: DOM Interfaces
       url: /dom-interfaces.html
       output: web
