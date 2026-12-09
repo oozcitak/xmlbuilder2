@@ -608,12 +608,12 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * 16. Append ">" (U+003E GREATER-THAN SIGN) to markup.
      */
     const isHTML = (ns === infraNamespace.HTML)
-    if (isHTML && node.childNodes.length === 0 &&
+    if (isHTML && node._firstChild === null &&
       BaseWriter._VoidElementNames.has(node.localName)) {
       this.openTagEnd(qualifiedName, true, true)
       this.endElement(qualifiedName)
       skipEndTag = true
-    } else if (!isHTML && node.childNodes.length === 0) {
+    } else if (!isHTML && node._firstChild === null) {
       this.openTagEnd(qualifiedName, true, false)
       this.endElement(qualifiedName)
       skipEndTag = true
@@ -645,7 +645,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
     if (isHTML && node.localName === "template") {
       // TODO: serialize template contents
     } else {
-      for (const childNode of node.childNodes) {
+      for (const childNode of node._children) {
         this.level++
         this._serializeNodeNS(childNode, inheritedNS, map, prefixIndex, requireWellFormed)
         this.level--
@@ -838,7 +838,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      *
      * 3. Return the value of serialized document.
     */
-    for (const childNode of node.childNodes) {
+    for (const childNode of node._children) {
       this._serializeNodeNS(childNode, namespace, prefixMap,
         prefixIndex, requireWellFormed)
     }
@@ -960,7 +960,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * index, and flag require well-formed. Concatenate the result to markup.
      * 3. Return the value of markup.
      */
-    for (const childNode of node.childNodes) {
+    for (const childNode of node._children) {
       this._serializeNodeNS(childNode, namespace, prefixMap,
         prefixIndex, requireWellFormed)
     }

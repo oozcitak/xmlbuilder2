@@ -80,36 +80,43 @@ export class XMLBuilderImpl implements XMLBuilder {
       throw new Error("Element name cannot be null. " + this._debugInfo())
     }
 
+    // _doc and _options are getters, read them once
+    const doc = this._doc
+    const invalidCharReplacement = this._options.invalidCharReplacement
+    const parent = this.node
+
     if (attributes) {
       attributes = getValue(attributes)
     }
 
     [namespace, name] = this._extractNamespace(
-      sanitizeInput(namespace, this._options.invalidCharReplacement),
-      sanitizeInput(name as string, this._options.invalidCharReplacement), true)
+      sanitizeInput(namespace, invalidCharReplacement),
+      sanitizeInput(name as string, invalidCharReplacement), true)
 
     // inherit namespace from parent
     if (namespace === undefined) {
       const [prefix] = namespace_extractQName(name)
-      namespace = this.node.lookupNamespaceURI(prefix)
+      namespace = parent.lookupNamespaceURI(prefix)
     }
 
     // create a child element node
     const childNode = (namespace !== undefined && namespace !== null ?
-      this._doc.createElementNS(namespace, name) :
-      this._doc.createElement(name)
+      doc.createElementNS(namespace, name) :
+      doc.createElement(name)
     )
 
-    this.node.appendChild(childNode)
+    parent.appendChild(childNode)
     const builder = new XMLBuilderImpl(childNode)
 
     // update doctype node if the new node is the document element node
-    const oldDocType = this._doc.doctype
-    if (childNode === this._doc.documentElement && oldDocType !== null) {
-      const docType = this._doc.implementation.createDocumentType(
-        this._doc.documentElement.tagName,
-        oldDocType.publicId, oldDocType.systemId)
-      this._doc.replaceChild(docType, oldDocType)
+    if (parent === doc) {
+      const oldDocType = doc.doctype
+      if (childNode === doc.documentElement && oldDocType !== null) {
+        const docType = doc.implementation.createDocumentType(
+          doc.documentElement.tagName,
+          oldDocType.publicId, oldDocType.systemId)
+        doc.replaceChild(docType, oldDocType)
+      }
     }
 
     // create attributes
@@ -168,7 +175,9 @@ export class XMLBuilderImpl implements XMLBuilder {
       throw new Error("Attribute name and value not specified. " + this._debugInfo())
     }
 
-    if (this._options.keepNullAttributes && (value == null)) {
+    // _options is a getter, read it once
+    const options = this._options
+    if (options.keepNullAttributes && (value == null)) {
       // keep null attributes
       value = ""
     } else if (value == null) {
@@ -181,9 +190,9 @@ export class XMLBuilderImpl implements XMLBuilder {
     }
     let ele = this.node as Element
     [namespace, name] = this._extractNamespace(namespace, name, false)
-    name = sanitizeInput(name, this._options.invalidCharReplacement)
-    namespace = sanitizeInput(namespace, this._options.invalidCharReplacement)
-    value = sanitizeInput(value, this._options.invalidCharReplacement)
+    name = sanitizeInput(name, options.invalidCharReplacement)
+    namespace = sanitizeInput(namespace, options.invalidCharReplacement)
+    value = sanitizeInput(value, options.invalidCharReplacement)
     const [prefix, localName] = namespace_extractQName(name)
     const [elePrefix] = namespace_extractQName(ele.prefix ? ele.prefix + ':' + ele.localName : ele.localName)
 
