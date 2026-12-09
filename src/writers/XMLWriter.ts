@@ -3,6 +3,7 @@ import { applyDefaults } from "@oozcitak/util"
 import { Node, NodeType } from "@oozcitak/dom/lib/dom/interfaces"
 import { BaseWriter } from "./BaseWriter"
 import { Guard } from "@oozcitak/dom/lib/util"
+import { whitespaceOnlyRegex } from "../constants"
 
 /**
  * Serializes XML nodes into strings.
@@ -42,7 +43,7 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
    * @param node - node to serialize
    */
   serialize(node: Node): string {
-    this._refs = { suppressPretty: false, emptyNode: false, mixedContentLevel: -1, markup: "" }
+    this._refs = { suppressPretty: false, emptyNode: false, textOnlyNode: false, mixedContentLevel: -1, markup: "" }
 
     // Serialize XML declaration
     if (node.nodeType === NodeType.Document && !this._writerOptions.headless) {
@@ -110,6 +111,7 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
     const inMixedContent = this._refs.mixedContentLevel !== -1
     this._refs.suppressPretty = inMixedContent
     this._refs.emptyNode = false
+    this._refs.textOnlyNode = false
     if (this._writerOptions.prettyPrint && !selfClosing && !voidElement) {
       let textOnlyNode = true
       let emptyNode = true
@@ -130,7 +132,7 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
       // whitespace added inside mixed content would change the text, so write the whole subtree as is
       if (!textOnlyNode && !inMixedContent) {
         for (let child = this.currentNode.firstChild; child; child = child.nextSibling) {
-          if (Guard.isCDATASectionNode(child) || (Guard.isExclusiveTextNode(child) && /\S/.test(child.data))) {
+          if (Guard.isCDATASectionNode(child) || (Guard.isExclusiveTextNode(child) && !whitespaceOnlyRegex.test(child.data))) {
             this._refs.mixedContentLevel = this.level
             break
           }
@@ -139,6 +141,7 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
       this._refs.suppressPretty = this._refs.mixedContentLevel !== -1 ||
         (!this._writerOptions.indentTextOnlyNodes && textOnlyNode)
       this._refs.emptyNode = emptyNode
+      this._refs.textOnlyNode = textOnlyNode
     }
 
     if ((voidElement || selfClosing || this._refs.emptyNode) && this._writerOptions.allowEmptyTags) {
@@ -162,6 +165,7 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
     }
     this._refs.suppressPretty = this._refs.mixedContentLevel !== -1
     this._refs.emptyNode = false
+    this._refs.textOnlyNode = false
 
     this._endLine()
   }
@@ -181,6 +185,9 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
 
   /** @inheritdoc */
   text(data: string): void {
+    // whitespace-only text between indented nodes is replaced by the indentation
+    if (this._writerOptions.prettyPrint && !this._refs.suppressPretty && !this._refs.textOnlyNode &&
+      whitespaceOnlyRegex.test(data)) return
     if (data !== '') {
       this._beginLine()
       this._refs.markup += data
@@ -263,6 +270,10 @@ type StringWriterRefs = {
    * The text child nodes of the current element node has no data.
    */
   emptyNode: boolean
+  /**
+   * The current element node has only text child nodes.
+   */
+  textOnlyNode: boolean
   /**
    * Level of the mixed content element being serialized, or -1.
    */

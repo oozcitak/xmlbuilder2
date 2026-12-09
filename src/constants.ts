@@ -1,3 +1,8 @@
+/* Matches strings that are empty or contain only XML whitespace characters (space, tab, line feed and carriage return).
+ * Other Unicode spaces, such as the non-breaking space, are text.
+ */
+export const whitespaceOnlyRegex = /^[ \t\n\r]*$/
+
 export const nonEntityAmpersandRegex = /&(?![A-Za-z]+;|#\d+;)/g;
 export const entityNumberRegex = /&#(?:x([a-fA-F0-9]+)|([0-9]+));/g;
 

@@ -193,6 +193,26 @@ $$.suite('XMLWriter', () => {
       `)
   })
 
+  $$.test('Pretty printing replaces whitespace-only text between indented nodes', () => {
+    const xml = '<root>\n  <a>x</a>  <!--c-->\n\n  <b> </b><p>a <b>x</b> <i>y</i></p>\n</root>'
+    const doc = $$.create({ skipWhitespaceOnlyText: false }, xml)
+
+    $$.deepEqual(doc.end({ headless: true, prettyPrint: true }), $$.t`
+      <root>
+        <a>x</a>
+        <!--c-->
+        <b> </b>
+        <p>a <b>x</b> <i>y</i></p>
+      </root>
+      `)
+  })
+
+  $$.test('Pretty printing treats non-breaking space as text', () => {
+    const doc = $$.create('<p><b>x</b>\u00a0<i>y</i></p>')
+
+    $$.deepEqual(doc.end({ headless: true, prettyPrint: true }), '<p><b>x</b>\u00a0<i>y</i></p>')
+  })
+
   $$.test('Various types of text nodes', () => {
     const doc1 = $$.create().ele('root')
       .txt('text1')

@@ -180,7 +180,7 @@ These settings are common to all serializers.
 #### XML String Serializer
 
 * `headless` - Suppresses the XML declaration from the output. Defaults to `false`.
-* `prettyPrint` - Pretty-prints the XML tree. Defaults to `false`.
+* `prettyPrint` - Pretty-prints the XML tree. Defaults to `false`. Whitespace-only text nodes between indented nodes are replaced by the indentation.
 * `indent` - Determines the indentation string for pretty printing. Defaults to two space characters.
 * `newline` - Determines the newline string for pretty printing. Defaults to `"\n"`.
 * `offset` - Defines a fixed number of indentations to add to every line. Defaults to `0`.
