@@ -183,7 +183,7 @@ You can build the minified production bundle (`lib/xmlbuilder2.min.js`) after cl
 When making design decisions, we apply the following rules in order:
 
 1. **Do what users expect.** `xmlbuilder2` aims to be a modern, easy to use parser and serializer that behaves the way users would expect, even where that means departing from the letter of the XML specification. In such cases, we document the deviation and provide an option to opt in to the stricter, spec compliant behavior.
-2. **Follow the reference implementations.** Beyond that, we follow established spec compliant implementations such as [libxml2](https://gitlab.gnome.org/GNOME/libxml2).
+2. **Follow the reference implementations.** Beyond that, we follow established spec compliant implementations such as [libxml2](https://gitlab.gnome.org/GNOME/libxml2) or the browser's `DOMParser` and `XMLSerializer`.
 3. **Follow the specification.** Finally, we follow the [XML specification](https://www.w3.org/TR/xml/).
 
 ### Donations:
