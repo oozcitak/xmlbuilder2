@@ -32,23 +32,7 @@ $$.suite('XMLWriter', () => {
       <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
       <root>
         <ele>simple element</ele>
-        <person age="35">
-          <name>John</name>
-          <?pi val?>
-          <?pi?>
-          <!--Good guy-->
-          <![CDATA[well formed!]]>
-          <address>
-            <city>Istanbul</city>
-            <street>End of long and winding road</street>
-          </address>
-          <contact>
-            <phone>555-1234</phone>
-            <phone>555-1235</phone>
-          </contact>
-          <id>42</id>
-          <details>classified</details>
-        </person>
+        <person age="35"><name>John</name><?pi val?><?pi?><!--Good guy--><![CDATA[well formed!]]><address><city>Istanbul</city><street>End of long and winding road</street></address><contact><phone>555-1234</phone><phone>555-1235</phone></contact><id>42</id><details>classified</details></person>
       </root>
       `)
   })
@@ -295,10 +279,7 @@ $$.suite('XMLWriter', () => {
       .doc()
 
     $$.deepEqual(doc2.end({ headless: true, prettyPrint: true }), $$.t`
-      <root>
-        <![CDATA[text1]]>
-        <![CDATA[text2]]>
-      </root>
+      <root><![CDATA[text1]]><![CDATA[text2]]></root>
       `)
 
     const doc2a = $$.create().ele('root')
@@ -307,10 +288,7 @@ $$.suite('XMLWriter', () => {
       .doc()
 
     $$.deepEqual(doc2a.end({ headless: true, prettyPrint: true }), $$.t`
-      <root>
-        text1
-        <![CDATA[text2]]>
-      </root>
+      <root>text1<![CDATA[text2]]></root>
       `)
 
     const doc3 = $$.create().ele('root')
@@ -320,11 +298,7 @@ $$.suite('XMLWriter', () => {
       .doc()
 
     $$.deepEqual(doc3.end({ headless: true, prettyPrint: true }), $$.t`
-      <root>
-        <![CDATA[text1]]>
-        <node/>
-        <![CDATA[text2]]>
-      </root>
+      <root><![CDATA[text1]]><node/><![CDATA[text2]]></root>
       `)
 
     const doc4 = $$.create().ele('root')
@@ -366,11 +340,7 @@ $$.suite('XMLWriter', () => {
       .doc()
 
     $$.deepEqual(doc3.end({ headless: true, indentTextOnlyNodes: true, prettyPrint: true }), $$.t`
-      <root>
-        <![CDATA[text1]]>
-        <node/>
-        <![CDATA[text2]]>
-      </root>
+      <root><![CDATA[text1]]><node/><![CDATA[text2]]></root>
       `)
   })
 
