@@ -645,7 +645,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
     if (isHTML && node.localName === "template") {
       // TODO: serialize template contents
     } else {
-      for (const childNode of node._children) {
+      for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
         this.level++
         this._serializeNodeNS(childNode, inheritedNS, map, prefixIndex, requireWellFormed)
         this.level--
@@ -785,7 +785,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * providing inherited ns, map, prefix index, and the require well-formed
      * flag.
      */
-    for (const childNode of node._children) {
+    for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       this.level++
       this._serializeNode(childNode, requireWellFormed)
       this.level--
@@ -838,7 +838,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      *
      * 3. Return the value of serialized document.
     */
-    for (const childNode of node._children) {
+    for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       this._serializeNodeNS(childNode, namespace, prefixMap,
         prefixIndex, requireWellFormed)
     }
@@ -875,7 +875,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      *
      * 3. Return the value of serialized document.
     */
-    for (const childNode of node._children) {
+    for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       this._serializeNode(childNode, requireWellFormed)
     }
   }
@@ -960,7 +960,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * index, and flag require well-formed. Concatenate the result to markup.
      * 3. Return the value of markup.
      */
-    for (const childNode of node._children) {
+    for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       this._serializeNodeNS(childNode, namespace, prefixMap,
         prefixIndex, requireWellFormed)
     }
@@ -982,7 +982,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * index, and flag require well-formed. Concatenate the result to markup.
      * 3. Return the value of markup.
      */
-    for (const childNode of node._children) {
+    for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       this._serializeNode(childNode, requireWellFormed)
     }
   }
