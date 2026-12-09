@@ -1,7 +1,7 @@
 import { XMLStringLexer } from "@oozcitak/dom/lib/parser/XMLStringLexer"
 import {
   TokenType, DeclarationToken, DocTypeToken, CDATAToken, CommentToken,
-  TextToken, PIToken, ElementToken
+  TextToken, PIToken, ElementToken, XMLToken
 } from "@oozcitak/dom/lib/parser/interfaces"
 import { NodeType } from "@oozcitak/dom/lib/dom/interfaces"
 import { namespace as infraNamespace } from "@oozcitak/infra"
@@ -21,13 +21,19 @@ export class XMLReader extends BaseReader<string> {
    * @param str - XML document string to parse
    */
   _parse(node: XMLBuilder, str: string): XMLBuilder {
-    const lexer = new XMLStringLexer(str, { skipWhitespaceOnlyText: this._builderOptions.skipWhitespaceOnlyText })
+    const lexer = new XMLStringLexer(str)
+    const tokens: XMLToken[] = []
+    for (let token = lexer.nextToken(); token.type !== TokenType.EOF; token = lexer.nextToken()) {
+      tokens.push(token)
+    }
+    const skipped = this._builderOptions.skipWhitespaceOnlyText ? this._skippedWhitespace(tokens) : undefined
 
     let lastChild = node
     let context = node
 
-    let token = lexer.nextToken()
-    while (token.type !== TokenType.EOF) {
+    for (let i = 0; i < tokens.length; i++) {
+      if (skipped?.[i]) continue
+      const token = tokens[i]
       switch (token.type) {
         case TokenType.Declaration:
           const declaration = <DeclarationToken>token
@@ -144,10 +150,46 @@ export class XMLReader extends BaseReader<string> {
           }
           break
       }
-
-      token = lexer.nextToken()
     }
 
     return lastChild
+  }
+
+  /**
+   * Returns whitespace-only text tokens to skip. Whitespace between the child
+   * nodes of an element that also has other text is part of that text and is
+   * kept; whitespace elsewhere is treated as indentation.
+   *
+   * @param tokens - all tokens of the document
+   */
+  private _skippedWhitespace(tokens: XMLToken[]): Uint8Array {
+    const skipped = new Uint8Array(tokens.length)
+    // indices of whitespace-only text tokens of each open element (allocated
+    // on first use), or null once the element has other text
+    const stack: (number[] | null | undefined)[] = []
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i]
+      const top = stack.length - 1
+      if (token.type === TokenType.Element) {
+        if (!(<ElementToken>token).selfClosing) stack.push(undefined)
+      } else if (token.type === TokenType.ClosingTag) {
+        stack.pop()?.forEach(j => skipped[j] = 1)
+      } else if (token.type === TokenType.Text) {
+        if (!/^[ \t\n\r\f]+$/.test((<TextToken>token).data)) {
+          if (top >= 0) stack[top] = null
+        } else if (top < 0 || tokens[i + 1]?.type === TokenType.ClosingTag ||
+          (tokens[i - 1].type === TokenType.Element && !(<ElementToken>tokens[i - 1]).selfClosing)) {
+          // outside the root, or first or last child
+          skipped[i] = 1
+        } else if (stack[top] === undefined) {
+          stack[top] = [i]
+        } else {
+          stack[top]?.push(i)
+        }
+      }
+    }
+    // unclosed elements
+    for (const ws of stack) ws?.forEach(j => skipped[j] = 1)
+    return skipped
   }
 }

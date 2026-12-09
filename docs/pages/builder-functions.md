@@ -374,7 +374,7 @@ ___
 * `keepNullNodes` - whether nodes with `null` and `undefined` values will be kept or ignored: `true` or `false`. Defaults to `false`, which silently ignores nodes with `null` and `undefined` values. When set to `true`, `null` will be treated as an empty string.
 * `keepNullAttributes` - whether attributes with `null` and `undefined` values will be kept or ignored: `true` or `false`. Defaults to `false`, which silently ignores attributes with `null` and `undefined` values. When set to `true`, `null` will be treated as an empty string.
 * `ignoreConverters` - whether converter strings will be ignored when converting JS objects: `true` or `false`. Defaults to `false`.
-* `skipWhitespaceOnlyText` - whether whitespace-only text nodes are skipped while parsing XML strings: `true` or `false`. Defaults to `true`, which drops text nodes that contain only whitespace, e.g. the space in `<b>bold</b> <i>italic</i>`.
+* `skipWhitespaceOnlyText` - whether whitespace-only text nodes are skipped while parsing XML strings: `true` or `false`. Defaults to `true`, which drops text nodes that contain only whitespace, e.g. indentation between elements, unless they are between the child nodes of an element that also contains other text, e.g. the space in `<p><b>bold</b> <i>italic</i> text</p>` is kept. Set to `false` to keep all whitespace, as required by the XML specification.
 * `convert` - an object defining converter strings. Default converter strings are described below.
   - `att` -  when prepended to a JS object key, converts its key-value pair to an attribute. Defaults to `'@'`.
   - `ins` - when prepended to a JS object key, converts its value to a processing instruction node. Defaults to `'?'`.

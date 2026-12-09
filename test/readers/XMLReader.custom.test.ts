@@ -102,6 +102,21 @@ $$.suite('custom XMLReader', () => {
     $$.deepEqual(doc.end(), `<?xml version="1.0"?><root><ele/></root>`)
   })
 
+  $$.test("skip whitespace only text keeps whitespace in mixed content", () => {
+    const xml = $$.t`
+    <root>
+      <p>a <b>x</b> <i>y</i></p>
+      <p><b>x</b> <i>y</i> tail</p>
+      <p><b>x</b> <!--c--> <i>y</i></p>
+      <p> <b>x</b> y </p>
+      <p>x <a/> <b/></p>
+    </root>`
+
+    const doc = $$.create(xml)
+    $$.deepEqual(doc.end({ headless: true }),
+      `<root><p>a <b>x</b> <i>y</i></p><p><b>x</b> <i>y</i> tail</p><p><b>x</b><!--c--><i>y</i></p><p><b>x</b> y </p><p>x <a/> <b/></p></root>`)
+  })
+
   $$.test("retain whitespace only text", () => {
     const xml = $$.t`
     <?xml version="1.0"?>
