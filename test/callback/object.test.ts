@@ -33,6 +33,11 @@ $$.suite('object', () => {
 
     xmlStream.ele(obj).end()
 
+    // this output is intentional
+    // the callback does not know that the element has mixed content
+    // until it reaches the CDATA section
+    // It indents until it reafhes CDATA then stops since it now knows that
+    // the element has mixed content and it should not indent anymore
     await $$.expectCBResult(xmlStream, $$.t`
     <root>
       <ele>simple element</ele>
@@ -40,20 +45,7 @@ $$.suite('object', () => {
         <name>John</name>
         <?pi val?>
         <?pi?>
-        <!--Good guy-->
-        <![CDATA[well formed!]]>
-        <address>
-          <?pi?>
-          <city>Istanbul</city>
-          <street>End of long and winding road</street>
-        </address>
-        <contact>
-          <phone>555-1234</phone>
-          <phone>555-1235</phone>
-        </contact>
-        <id>42</id>
-        <details>classified</details>
-      </person>
+        <!--Good guy--><![CDATA[well formed!]]><address><?pi?><city>Istanbul</city><street>End of long and winding road</street></address><contact><phone>555-1234</phone><phone>555-1235</phone></contact><id>42</id><details>classified</details></person>
     </root>
     `)
   })

@@ -199,6 +199,31 @@ $$.suite('XMLStream options', () => {
       </root>`)
   })
 
+  $$.test('prettyPrint stops indenting inside mixed content', async () => {
+    const xmlStream = $$.createCB({ prettyPrint: true })
+    xmlStream.ele('sec')
+      .ele('title').txt('Intro').up()
+      .ele('p').txt("It's ").ele('b').txt('bold ').ele('i').txt('and').up().up().txt('.').com('c').up()
+      .ele('p').ele('b').txt('x').up().txt(' tail').ele('i').up().up()
+      .ele('r').dat('a').dat('b').up()
+      .ele('r').ele('a').up().dat('').ele('b').up().up()
+      .end()
+
+    await $$.expectCBResult(xmlStream, $$.t`
+      <sec>
+        <title>Intro</title>
+        <p>It's <b>bold <i>and</i></b>.<!--c--></p>
+        <p>
+          <b>x</b> tail<i/></p>
+        <r><![CDATA[a]]><![CDATA[b]]></r>
+        <r>
+          <a/>
+          <![CDATA[]]>
+          <b/>
+        </r>
+      </sec>`)
+  })
+
   $$.test('keep null node value with keepNullNodes flag', async () => {
     const xmlStream = $$.createCB({ prettyPrint: true, keepNullNodes: true })
     xmlStream.ele({

@@ -207,6 +207,17 @@ $$.suite('XMLWriter', () => {
       `)
   })
 
+  $$.test('Pretty printing ignores empty CDATA when detecting mixed content', () => {
+    const doc = $$.create().ele('root').ele('a').up().dat('').ele('b').doc()
+
+    $$.deepEqual(doc.end({ headless: true, prettyPrint: true }), $$.t`
+      <root>
+        <a/>
+        <b/>
+      </root>
+      `)
+  })
+
   $$.test('Pretty printing treats non-breaking space as text', () => {
     const doc = $$.create('<p><b>x</b>\u00a0<i>y</i></p>')
 

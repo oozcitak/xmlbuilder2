@@ -11,7 +11,7 @@ Following functions exported by `xmlbuilder2` are imported with:
 ```js
 const { createCB, fragmentCB } = require('xmlbuilder2');
 ```
-These functions can be used to create an XML document in chunks, without keeping the 
+These functions can be used to create an XML document in chunks, without keeping the
 entire document tree in memory, so that large documents can be created without exhausting
 available memory.
 
@@ -150,7 +150,7 @@ The function will receive the error object as its argument.
 
 * `format` - Output format. Either `'xml'`, `'json'` or `'yaml'`.
 * `wellFormed` - Ensures that the document adheres to the syntax rules specified by the XML specification. If this flag is set and the document is not well-formed errors will be thrown. Defaults to `false`.
-* `prettyPrint` - Pretty-prints the XML tree. Defaults to `false`.
+* `prettyPrint` - Pretty-prints the XML tree. Defaults to `false`. Once text or a CDATA section is written inside an element node, the rest of its contents are written without indentation, since added whitespace would change the text.
 * `indent` - Determines the indentation string for pretty printing. Defaults to two space characters.
 * `newline` - Determines the newline string for pretty printing. Defaults to `'\n'`.
 * `offset` - Defines a fixed number of indentations to add to every line. Defaults to `0`.
