@@ -1,5 +1,5 @@
 import { suite, test } from "node:test"
-import { equal, notEqual, deepEqual, notDeepEqual, throws, doesNotThrow } from "node:assert"
+import { equal, notEqual, deepEqual, notDeepEqual, throws, doesNotThrow, fail } from "node:assert"
 import dedent from "dedent"
 import { XMLSerializer } from "@oozcitak/dom/lib/serializer"
 import { Node } from "@oozcitak/dom/lib/dom/interfaces"
@@ -74,14 +74,19 @@ export default class TestHelpers {
   }
 
   static async expectCBError(str: XMLBuilderCB, testFunc: () => any) {
-    const promise = (str as any).promise
+    // listen for the error event itself, the promise can not report an error
+    // emitted after the stream ended and never settles if nothing is emitted
+    const errors: unknown[] = []
+    str.on("error", err => errors.push(err))
+    ;(str as any).promise.catch(() => undefined)
     try {
       testFunc()
-      await promise
     } catch (err) {
-      const test = err instanceof Error
-      deepEqual(test , true)
+      errors.push(err)
     }
+    // let an error emitted later in this event loop turn arrive
+    await new Promise(resolve => setImmediate(resolve))
+    if (!errors.some(err => err instanceof Error)) fail("Expected an error, but none was emitted.")
   }
 
   private static indent(indentLevel: number) {
