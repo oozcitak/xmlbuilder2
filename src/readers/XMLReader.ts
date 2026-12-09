@@ -8,6 +8,7 @@ import { namespace as infraNamespace } from "@oozcitak/infra"
 import { namespace_extractQName } from "@oozcitak/dom/lib/algorithm"
 import { XMLBuilder, XMLBuilderOptions } from "../interfaces"
 import { BaseReader } from "./BaseReader"
+import { whitespaceOnlyRegex } from "../constants"
 
 /**
  * Parses XML nodes from an XML document string.
@@ -175,7 +176,7 @@ export class XMLReader extends BaseReader<string> {
       } else if (token.type === TokenType.ClosingTag) {
         stack.pop()?.forEach(j => skipped[j] = 1)
       } else if (token.type === TokenType.Text) {
-        if (!/^[ \t\n\r\f]+$/.test((<TextToken>token).data)) {
+        if (!whitespaceOnlyRegex.test((<TextToken>token).data)) {
           if (top >= 0) stack[top] = null
         } else if (top < 0 || tokens[i + 1]?.type === TokenType.ClosingTag ||
           (tokens[i - 1].type === TokenType.Element && !(<ElementToken>tokens[i - 1]).selfClosing)) {
