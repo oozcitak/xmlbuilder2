@@ -28,7 +28,7 @@
   ],
   "types": "./lib/index.d.ts",
   "dependencies": {
-    "@oozcitak/dom": "^5.0.0",
+    "@oozcitak/dom": "^5.1.0",
     "@oozcitak/infra": "^4.0.0",
     "@oozcitak/url": "^5.0.0",
     "@oozcitak/util": "^12.0.0",
