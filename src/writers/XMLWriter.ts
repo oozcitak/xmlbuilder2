@@ -132,7 +132,8 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
       // whitespace added inside mixed content would change the text, so write the whole subtree as is
       if (!textOnlyNode && !inMixedContent) {
         for (let child = this.currentNode.firstChild; child; child = child.nextSibling) {
-          if (Guard.isCDATASectionNode(child) || (Guard.isExclusiveTextNode(child) && !whitespaceOnlyRegex.test(child.data))) {
+          if ((Guard.isCDATASectionNode(child) && child.data !== '') ||
+            (Guard.isExclusiveTextNode(child) && !whitespaceOnlyRegex.test(child.data))) {
             this._refs.mixedContentLevel = this.level
             break
           }

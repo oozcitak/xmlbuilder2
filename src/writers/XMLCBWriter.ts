@@ -1,5 +1,6 @@
 import { XMLBuilderCBOptions, XMLCBWriterOptions } from "../interfaces"
 import { BaseCBWriter } from "./BaseCBWriter"
+import { whitespaceOnlyRegex } from "../constants"
 
 /**
  * Serializes XML nodes.
@@ -7,10 +8,12 @@ import { BaseCBWriter } from "./BaseCBWriter"
 export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
 
   private _lineLength = 0
+  // level of the element whose content is being written as is, or -1
+  private _mixedContentLevel = -1
 
   /**
    * Initializes a new instance of `XMLCBWriter`.
-   * 
+   *
    * @param builderOptions - XML builder options
    */
   constructor(builderOptions: XMLBuilderCBOptions) {
@@ -61,6 +64,7 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
     if (this._writerOptions.prettyPrint && this._writerOptions.indentTextOnlyNodes) {
       return this._beginLine() + data
     }
+    if (!whitespaceOnlyRegex.test(data)) this._beginMixedContent()
     return data
   }
   /** @inheritdoc */
@@ -73,6 +77,7 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
   }
   /** @inheritdoc */
   cdata(data: string): string {
+    if (!this._writerOptions.indentTextOnlyNodes && data !== '') this._beginMixedContent()
     return this._beginLine() + "<![CDATA[" + data + "]]>"
   }
   /** @inheritdoc */
@@ -99,6 +104,7 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
   /** @inheritdoc */
   closeTag(name: string, hasTextPayload?: boolean): string {
     const ending = (hasTextPayload && !this._writerOptions.indentTextOnlyNodes) ? '' : this._beginLine();
+    if (this.level < this._mixedContentLevel) this._mixedContentLevel = -1
     return ending + "</" + name + ">";
   }
   /** @inheritdoc */
@@ -121,11 +127,22 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
   endElement(name: string): void { }
 
   /**
+   * Stops indenting until the current element is closed.
+   * Limitation: Child nodes already written before this call cannot be changed, since they are already streamed.
+   */
+  private _beginMixedContent(): void {
+    if (this._writerOptions.prettyPrint && this._mixedContentLevel === -1 && this.level > 0) {
+      this._mixedContentLevel = this.level
+    }
+  }
+
+  /**
    * Produces characters to be prepended to a line of string in pretty-print
    * mode.
    */
   private _beginLine(): string {
-    if (this._writerOptions.prettyPrint) {
+    // whitespace added inside mixed content would change the text
+    if (this._writerOptions.prettyPrint && this._mixedContentLevel === -1) {
       const str = (this.hasData ? this._writerOptions.newline : "") +
         this._indent(this._writerOptions.offset + this.level)
       this._lineLength = str.length
@@ -137,7 +154,7 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
 
   /**
    * Produces an indentation string.
-   * 
+   *
    * @param level - depth of the tree
    */
   private _indent(level: number): string {
