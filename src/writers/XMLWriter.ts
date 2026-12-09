@@ -114,14 +114,8 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
       let textOnlyNode = true
       let emptyNode = true
       let childNode = this.currentNode.firstChild
-      let cdataCount = 0
-      let textCount = 0
       while (childNode) {
-        if (Guard.isExclusiveTextNode(childNode)) {
-          textCount++
-        } else if (Guard.isCDATASectionNode(childNode)) {
-          cdataCount++
-        } else {
+        if (!Guard.isExclusiveTextNode(childNode) && !Guard.isCDATASectionNode(childNode)) {
           textOnlyNode = false
           emptyNode = false
           break
@@ -136,14 +130,14 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
       // whitespace added inside mixed content would change the text, so write the whole subtree as is
       if (!textOnlyNode && !inMixedContent) {
         for (let child = this.currentNode.firstChild; child; child = child.nextSibling) {
-          if (Guard.isExclusiveTextNode(child) && /\S/.test(child.data)) {
+          if (Guard.isCDATASectionNode(child) || (Guard.isExclusiveTextNode(child) && /\S/.test(child.data))) {
             this._refs.mixedContentLevel = this.level
             break
           }
         }
       }
       this._refs.suppressPretty = this._refs.mixedContentLevel !== -1 ||
-        (!this._writerOptions.indentTextOnlyNodes && textOnlyNode && ((cdataCount <= 1 && textCount === 0) || cdataCount === 0))
+        (!this._writerOptions.indentTextOnlyNodes && textOnlyNode)
       this._refs.emptyNode = emptyNode
     }
 

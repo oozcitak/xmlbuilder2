@@ -181,23 +181,7 @@ $$.suite('JSONCBWriter', () => {
     <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <root>
       <ele>simple element</ele>
-      <person age="35">
-        <name>John</name>
-        <?pi mypi?>
-        <?pi?>
-        <!--Good guy-->
-        <![CDATA[well formed!]]>
-        <address>
-          <city>Istanbul</city>
-          <street>End of long and winding road</street>
-        </address>
-        <contact>
-          <phone>555-1234</phone>
-          <phone>555-1235</phone>
-        </contact>
-        <id xmlns="ns">42</id>
-        <details>classified</details>
-      </person>
+      <person age="35"><name>John</name><?pi mypi?><?pi?><!--Good guy--><![CDATA[well formed!]]><address><city>Istanbul</city><street>End of long and winding road</street></address><contact><phone>555-1234</phone><phone>555-1235</phone></contact><id xmlns="ns">42</id><details>classified</details></person>
     </root>
     `)
   })
