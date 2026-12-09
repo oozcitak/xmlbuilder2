@@ -8,7 +8,7 @@ comments: false
 ---
 `xmlbuilder2` can serialize an XML document into a number of different formats by using the [`end`]({{ site.baseurl }}{% link pages/conversion-functions.md %}#end),
 [`toObject`]({{ site.baseurl }}{% link pages/conversion-functions.md %}#toObject) and
-[`toString`]({{ site.baseurl }}{% link pages/conversion-functions.md %}#toString) functions. Examples on this page work on the XML document representation below stored in the variable `doc`:
+[`toString`]({{ site.baseurl }}{% link pages/conversion-functions.md %}#toString) functions. Built-in serializers can be modified with [custom serializer functions]({{ site.baseurl }}{% link pages/custom-serializers.md %}). Examples on this page work on the XML document representation below stored in the variable `doc`:
 
 ```js
 const { create } = require('xmlbuilder2');
@@ -176,6 +176,7 @@ These settings are common to all serializers.
 
 * `format` - Output format. Either `"object"`, `"xml"`, `"json"`, `"yaml"` or `"map"`. Defaults to `"xml"`.
 * `wellFormed` - Ensures that the document adheres to the syntax rules specified by the XML specification. If this flag is set and the document is not well-formed errors will be thrown. Defaults to `false`.
+* `serializer` - Custom serializer functions to modify or skip nodes while serializing. See [custom serializers]({{ site.baseurl }}{% link pages/custom-serializers.md %}) for more information and examples.
 
 #### XML String Serializer
 

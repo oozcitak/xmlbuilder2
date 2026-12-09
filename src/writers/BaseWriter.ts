@@ -887,6 +887,9 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
    * @param requireWellFormed - whether to check conformance
    */
   private _serializeComment(node: Comment, requireWellFormed: boolean): void {
+    const serializer = this._writerOptions.serializer
+    const data = serializer && serializer.comment ? serializer.comment(node.data) : node.data
+    if (data === undefined) return
 
     /**
      * If the require well-formed flag is set (its value is true), and node's
@@ -895,15 +898,15 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * ends with a "-" (U+002D HYPHEN-MINUS) character, then throw an exception;
      * the serialization of this node's data would not be well-formed.
      */
-    if (requireWellFormed && (!xml_isLegalChar(node.data) ||
-      node.data.indexOf("--") !== -1 || node.data.endsWith("-"))) {
+    if (requireWellFormed && (!xml_isLegalChar(data) ||
+      data.indexOf("--") !== -1 || data.endsWith("-"))) {
       throw new Error("Comment data contains invalid characters (well-formed required).")
     }
 
     /**
      * Otherwise, return the concatenation of "<!--", node's data, and "-->".
      */
-    this.comment(node.data)
+    this.comment(data)
   }
 
   /**
@@ -914,6 +917,9 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
    * @param level - current depth of the XML tree
    */
   private _serializeText(node: CharacterData, requireWellFormed: boolean): void {
+    const serializer = this._writerOptions.serializer
+    const data = serializer && serializer.text ? serializer.text(node.data) : node.data
+    if (data === undefined) return
 
     /**
      * 1. If the require well-formed flag is set (its value is true), and
@@ -921,7 +927,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * production, then throw an exception; the serialization of this node's
      * data would not be well-formed.
      */
-    if (requireWellFormed && !xml_isLegalChar(node.data)) {
+    if (requireWellFormed && !xml_isLegalChar(data)) {
       throw new Error("Text data contains invalid characters (well-formed required).")
     }
 
@@ -932,7 +938,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * 5. Replace any occurrences of ">" in markup by "&gt;".
      * 6. Return the value of markup.
      */
-    const markup = node.data
+    const markup = data
       .replace(nonEntityAmpersandRegex, '&amp;')
       .replace(encodeTextValueRegex, (tag) => encodeTextValueLookup[tag])
 
@@ -1058,6 +1064,9 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
    */
   private _serializeProcessingInstruction(node: ProcessingInstruction,
     requireWellFormed: boolean): void {
+    const serializer = this._writerOptions.serializer
+    const data = serializer && serializer.instruction ? serializer.instruction(node.target, node.data) : node.data
+    if (data === undefined) return
 
     /**
      * 1. If the require well-formed flag is set (its value is true), and node's
@@ -1076,8 +1085,8 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * U+003E GREATER-THAN SIGN), then throw an exception; the serialization of
      * this node's data would not be well-formed.
      */
-    if (requireWellFormed && (!xml_isLegalChar(node.data) ||
-      node.data.indexOf("?>") !== -1)) {
+    if (requireWellFormed && (!xml_isLegalChar(data) ||
+      data.indexOf("?>") !== -1)) {
       throw new Error("Processing instruction data contains invalid characters (well-formed required).")
     }
 
@@ -1090,7 +1099,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * 3.5. "?>" (U+003F QUESTION MARK, U+003E GREATER-THAN SIGN).
      * 4. Return the value of markup.
      */
-    this.instruction(node.target, node.data)
+    this.instruction(node.target, data)
   }
 
   /**
@@ -1100,11 +1109,15 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
    * @param requireWellFormed - whether to check conformance
    */
   private _serializeCData(node: CDATASection, requireWellFormed: boolean): void {
-    if (requireWellFormed && (node.data.indexOf("]]>") !== -1)) {
+    const serializer = this._writerOptions.serializer
+    const data = serializer && serializer.cdata ? serializer.cdata(node.data) : node.data
+    if (data === undefined) return
+
+    if (requireWellFormed && (data.indexOf("]]>") !== -1)) {
       throw new Error("CDATA contains invalid characters (well-formed required).")
     }
 
-    this.cdata(node.data)
+    this.cdata(data)
   }
 
   /**
@@ -1140,11 +1153,14 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * 3. Loop: For each attribute attr in element's attributes, in the order
      * they are specified in the element's attribute list:
      */
+    const attrSerializer = this._writerOptions.serializer && this._writerOptions.serializer.attribute
     for (const attr of node.attributes) {
+      const value = attrSerializer ? attrSerializer(attr.name, attr.value) : attr.value
+      if (value === undefined) continue
       // Optimize common case
       if (!requireWellFormed && !ignoreNamespaceDefinitionAttribute && attr.namespaceURI === null) {
         result.push([null, null, attr.localName,
-          this._serializeAttributeValue(attr.value, requireWellFormed)])
+          this._serializeAttributeValue(value, requireWellFormed)])
         continue
       }
 
@@ -1316,7 +1332,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
        * 3.9.4. """ (U+0022 QUOTATION MARK).
        */
       result.push([attributeNamespace, candidatePrefix, attr.localName,
-        this._serializeAttributeValue(attr.value, requireWellFormed)])
+        this._serializeAttributeValue(value, requireWellFormed)])
     }
 
     /**
@@ -1352,11 +1368,14 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * 3. Loop: For each attribute attr in element's attributes, in the order
      * they are specified in the element's attribute list:
      */
+    const attrSerializer = this._writerOptions.serializer && this._writerOptions.serializer.attribute
     for (const attr of node.attributes) {
+      const value = attrSerializer ? attrSerializer(attr.name, attr.value) : attr.value
+      if (value === undefined) continue
       // Optimize common case
       if (!requireWellFormed) {
         result.push([null, null, attr.localName,
-          this._serializeAttributeValue(attr.value, requireWellFormed)])
+          this._serializeAttributeValue(value, requireWellFormed)])
         continue
       }
 
@@ -1409,7 +1428,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
        * 3.9.4. """ (U+0022 QUOTATION MARK).
        */
       result.push([null, null, attr.localName,
-        this._serializeAttributeValue(attr.value, requireWellFormed)])
+        this._serializeAttributeValue(value, requireWellFormed)])
     }
 
     /**

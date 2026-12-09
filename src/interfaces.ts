@@ -413,6 +413,63 @@ export type BaseWriterOptions = {
    * errors will be thrown. Defaults to `false`.
    */
   wellFormed?: boolean
+  /**
+   * Custom serializer functions. Each function receives the node's raw value
+   * and returns the value to serialize, or `undefined` to skip the node.
+   */
+  serializer?: SerializerOptions
+}
+
+/**
+ * Defines custom serializer functions.
+ */
+export type SerializerOptions = {
+  /**
+   * Serializes a text node.
+   *
+   * @param data - node data
+   *
+   * @returns the data to serialize, or `undefined` to skip the node
+   */
+  text?: (data: string) => string | undefined
+
+  /**
+   * Serializes a comment node.
+   *
+   * @param data - node data
+   *
+   * @returns the data to serialize, or `undefined` to skip the node
+   */
+  comment?: (data: string) => string | undefined
+
+  /**
+   * Serializes a CData section node.
+   *
+   * @param data - node data
+   *
+   * @returns the data to serialize, or `undefined` to skip the node
+   */
+  cdata?: (data: string) => string | undefined
+
+  /**
+   * Serializes a processing instruction node.
+   *
+   * @param target - instruction target
+   * @param data - node data
+   *
+   * @returns the data to serialize, or `undefined` to skip the node
+   */
+  instruction?: (target: string, data: string) => string | undefined
+
+  /**
+   * Serializes an attribute or namespace declaration.
+   *
+   * @param name - qualified attribute name
+   * @param value - attribute value
+   *
+   * @returns the value to serialize, or `undefined` to skip the attribute
+   */
+  attribute?: (name: string, value: string) => string | undefined
 }
 
 /**
