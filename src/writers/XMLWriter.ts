@@ -42,7 +42,7 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
    * @param node - node to serialize
    */
   serialize(node: Node): string {
-    this._refs = { suppressPretty: false, emptyNode: false, markup: "" }
+    this._refs = { suppressPretty: false, emptyNode: false, mixedContentLevel: -1, markup: "" }
 
     // Serialize XML declaration
     if (node.nodeType === NodeType.Document && !this._writerOptions.headless) {
@@ -107,7 +107,8 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
   /** @inheritdoc */
   openTagEnd(name: string, selfClosing: boolean, voidElement: boolean): void {
     // do not indent text only elements or elements with empty text nodes
-    this._refs.suppressPretty = false
+    const inMixedContent = this._refs.mixedContentLevel !== -1
+    this._refs.suppressPretty = inMixedContent
     this._refs.emptyNode = false
     if (this._writerOptions.prettyPrint && !selfClosing && !voidElement) {
       let textOnlyNode = true
@@ -132,7 +133,17 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
 
         childNode = childNode.nextSibling
       }
-      this._refs.suppressPretty = !this._writerOptions.indentTextOnlyNodes && textOnlyNode && ((cdataCount <= 1 && textCount === 0) || cdataCount === 0)
+      // whitespace added inside mixed content would change the text, so write the whole subtree as is
+      if (!textOnlyNode && !inMixedContent) {
+        for (let child = this.currentNode.firstChild; child; child = child.nextSibling) {
+          if (Guard.isExclusiveTextNode(child) && /\S/.test(child.data)) {
+            this._refs.mixedContentLevel = this.level
+            break
+          }
+        }
+      }
+      this._refs.suppressPretty = this._refs.mixedContentLevel !== -1 ||
+        (!this._writerOptions.indentTextOnlyNodes && textOnlyNode && ((cdataCount <= 1 && textCount === 0) || cdataCount === 0))
       this._refs.emptyNode = emptyNode
     }
 
@@ -152,7 +163,10 @@ export class XMLWriter extends BaseWriter<XMLWriterOptions, string> {
       this._refs.markup += "</" + name + ">"
     }
 
-    this._refs.suppressPretty = false
+    if (this._refs.mixedContentLevel === this.level) {
+      this._refs.mixedContentLevel = -1
+    }
+    this._refs.suppressPretty = this._refs.mixedContentLevel !== -1
     this._refs.emptyNode = false
 
     this._endLine()
@@ -255,6 +269,10 @@ type StringWriterRefs = {
    * The text child nodes of the current element node has no data.
    */
   emptyNode: boolean
+  /**
+   * Level of the mixed content element being serialized, or -1.
+   */
+  mixedContentLevel: number
   /**
    * The string representing the serialized document.
    */

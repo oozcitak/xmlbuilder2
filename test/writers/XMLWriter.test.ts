@@ -191,11 +191,7 @@ $$.suite('XMLWriter', () => {
     $$.deepEqual(doc.end({ prettyPrint: true }), $$.t`
       <?xml version="1.0"?>
       <root>
-        <node att="val">
-          mixed content
-          <node att="val">text</node>
-          more text after node
-        </node>
+        <node att="val">mixed content<node att="val">text</node>more text after node</node>
       </root>
       `)
   })
@@ -208,13 +204,7 @@ $$.suite('XMLWriter', () => {
 
     $$.deepEqual(doc.end({ headless: true, indentTextOnlyNodes: true, prettyPrint: true }), $$.t`
       <root>
-        <node att="val">
-          mixed content
-          <node att="val">
-            text
-          </node>
-          more text after node
-        </node>
+        <node att="val">mixed content<node att="val">text</node>more text after node</node>
       </root>
       `)
   })
@@ -244,11 +234,7 @@ $$.suite('XMLWriter', () => {
       .doc()
 
     $$.deepEqual(doc3.end({ headless: true, prettyPrint: true }), $$.t`
-      <root>
-        text1
-        <node/>
-        text2
-      </root>
+      <root>text1<node/>text2</root>
       `)
 
     const doc4 = $$.create().ele('root')
@@ -290,11 +276,7 @@ $$.suite('XMLWriter', () => {
       .doc()
 
     $$.deepEqual(doc3.end({ headless: true, indentTextOnlyNodes: true, prettyPrint: true }), $$.t`
-      <root>
-        text1
-        <node/>
-        text2
-      </root>
+      <root>text1<node/>text2</root>
       `)
   })
 
