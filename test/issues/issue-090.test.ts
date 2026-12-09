@@ -14,11 +14,7 @@ $$.suite("Replicate issue", () => {
     };
     const doc = $$.create().ele(obj2);
     $$.deepEqual(doc.end({ headless: true, prettyPrint: true}), $$.t`
-    <monologue>
-      Talk to me Goose!
-      <cut>dog tag shot</cut>
-      Talk to me...
-    </monologue>
+    <monologue>Talk to me Goose!<cut>dog tag shot</cut>Talk to me...</monologue>
     `);
   })
 

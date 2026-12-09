@@ -182,11 +182,7 @@ obj2 = { monologue: {
 ```
 both become:
 ```xml
-<monologue>
-  Talk to me Goose!
-  <cut>dog tag shot</cut>
-  Talk to me...
-</monologue>
+<monologue>Talk to me Goose!<cut>dog tag shot</cut>Talk to me...</monologue>
 ```
 {% endcapture %}
 {% include note.html content=cb_note markdown=1 %}
