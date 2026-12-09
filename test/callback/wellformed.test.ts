@@ -140,9 +140,11 @@ $$.suite('well-formed checks', () => {
     await $$.expectCBError(xmlStream, () => xmlStream.dtd({ name: 'root\0', pubID: 'pub' }))
   })
 
-  $$.test('invalid document type node 2', async () => {
+  $$.test('document type name is not validated as a qualified name', async () => {
+    // since @oozcitak/dom 5.0.0, a doctype name only needs to be a valid doctype name
     const xmlStream = $$.createCB({ wellFormed: true })
-    await $$.expectCBError(xmlStream, () => xmlStream.dtd({ name: 'x:y:z', pubID: 'pub' }))
+    xmlStream.dtd({ name: 'x:y:z', pubID: 'pub' }).end()
+    await $$.expectCBResult(xmlStream, '<!DOCTYPE x:y:z PUBLIC "pub">')
   })
 
   $$.test('invalid document type node 3', async () => {
