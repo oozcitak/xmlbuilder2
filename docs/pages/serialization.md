@@ -264,6 +264,25 @@ console.log(doc.end({ format: 'object', verbose: false }));
 {% endcapture %}
 {% include tip.html content=verbose_tip %}
 
+* `ordered` - Always outputs child nodes in document order as an array under the `"#"` key, so the output has the same shape whether or not element names repeat. Defaults to `false`.
+
+```js
+const { create } = require('xmlbuilder2');
+
+const doc = create('<root><person age="35"/><person age="30"/><ele>text</ele></root>');
+console.log(doc.end({ format: 'object', ordered: true }));
+```
+```js
+{
+  root: {
+    '#': [
+      { person: [ { '@age': '35' }, { '@age': '30' } ] },
+      { ele: { '#': [ { '#': 'text' } ] } }
+    ]
+  }
+}
+```
+
 #### JSON Serializer
 
 * `prettyPrint` - Pretty-prints the XML tree. Defaults to `false`.
@@ -272,6 +291,7 @@ console.log(doc.end({ format: 'object', verbose: false }));
 * `offset` - Defines a fixed number of indentations to add to every line. Defaults to `0`.
 * `group` - Groups consecutive nodes of same type under a single object. Defaults to `false`. See [JS object serializer]({{ site.baseurl }}{% link pages/serialization.md %}#js-object-and-map-serializers) for usage example.
 * `verbose` -  Outputs child nodes as an array, even if the parent node has zero or one child nodes. Defaults to `false`. See [JS object serializer]({{ site.baseurl }}{% link pages/serialization.md %}#js-object-and-map-serializers) for usage example.
+* `ordered` - Always outputs child nodes in document order as an array under the `"#"` key. Defaults to `false`. See [JS object serializer]({{ site.baseurl }}{% link pages/serialization.md %}#js-object-and-map-serializers) for usage example.
 
 #### YAML Serializer
 
@@ -280,6 +300,7 @@ console.log(doc.end({ format: 'object', verbose: false }));
 * `offset` - Defines a fixed number of indentations to add to every line. Defaults to `0`.
 * `group` - Groups consecutive nodes of same type under a single object. Defaults to `false`. See [JS object serializer]({{ site.baseurl }}{% link pages/serialization.md %}#js-object-and-map-serializers) for usage example.
 * `verbose` -  Outputs child nodes as an array, even if the parent node has zero or one child nodes. Defaults to `false`. See [JS object serializer]({{ site.baseurl }}{% link pages/serialization.md %}#js-object-and-map-serializers) for usage example.
+* `ordered` - Always outputs child nodes in document order as an array under the `"#"` key. Defaults to `false`. See [JS object serializer]({{ site.baseurl }}{% link pages/serialization.md %}#js-object-and-map-serializers) for usage example.
 
 {% capture yaml_note %}
   YAML flow styles are not currently supported.

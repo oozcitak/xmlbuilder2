@@ -29,7 +29,8 @@ export class YAMLWriter extends BaseWriter<YAMLWriterOptions, string> {
       newline: '\n',
       offset: 0,
       group: false,
-      verbose: false
+      verbose: false,
+      ordered: false
     }) as Required<YAMLWriterOptions>
 
     if (this._writerOptions.indent.length < 2) {

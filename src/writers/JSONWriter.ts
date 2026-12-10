@@ -31,7 +31,8 @@ export class JSONWriter extends BaseWriter<JSONWriterOptions, string> {
       newline: '\n',
       offset: 0,
       group: false,
-      verbose: false
+      verbose: false,
+      ordered: false
     }) as Required<JSONWriterOptions>
   }
 

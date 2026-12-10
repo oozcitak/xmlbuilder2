@@ -499,6 +499,12 @@ export type MapWriterOptions = BaseWriterOptions & {
    * child nodes.
    */
   verbose?: boolean
+  /**
+   * Always outputs child nodes in document order as a mixed content array
+   * under the text key (`"#"`), so the output has the same shape regardless of
+   * child element names. Defaults to `false`.
+   */
+  ordered?: boolean
 }
 
 /**
@@ -517,6 +523,12 @@ export type ObjectWriterOptions = BaseWriterOptions & {
    * child nodes.
    */
   verbose?: boolean
+  /**
+   * Always outputs child nodes in document order as a mixed content array
+   * under the text key (`"#"`), so the output has the same shape regardless of
+   * child element names. Defaults to `false`.
+   */
+  ordered?: boolean
 }
 
 /**
@@ -626,6 +638,12 @@ export type JSONWriterOptions = BaseWriterOptions & {
    * child nodes.
    */
   verbose?: boolean
+  /**
+   * Always outputs child nodes in document order as a mixed content array
+   * under the text key (`"#"`), so the output has the same shape regardless of
+   * child element names. Defaults to `false`.
+   */
+  ordered?: boolean
 }
 
 /**
@@ -657,6 +675,12 @@ export type YAMLWriterOptions = BaseWriterOptions & {
    * child node.
    */
   verbose?: boolean
+  /**
+   * Always outputs child nodes in document order as a mixed content array
+   * under the text key (`"#"`), so the output has the same shape regardless of
+   * child element names. Defaults to `false`.
+   */
+  ordered?: boolean
 }
 
 /**

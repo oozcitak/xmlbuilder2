@@ -25,7 +25,8 @@ export class MapWriter extends BaseWriter<MapWriterOptions, XMLSerializedAsMap |
       format: "map",
       wellFormed: false,
       group: false,
-      verbose: false
+      verbose: false,
+      ordered: false
     }) as Required<MapWriterOptions>
   }
 
