@@ -1167,7 +1167,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * they are specified in the element's attribute list:
      */
     const attrSerializer = this._writerOptions.serializer && this._writerOptions.serializer.attribute
-    for (const attr of node.attributes) {
+    for (const attr of node._attributeList) {
       const value = attrSerializer ? attrSerializer(attr.name, attr.value) : attr.value
       if (value === undefined) continue
       // Optimize common case
@@ -1382,7 +1382,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * they are specified in the element's attribute list:
      */
     const attrSerializer = this._writerOptions.serializer && this._writerOptions.serializer.attribute
-    for (const attr of node.attributes) {
+    for (const attr of node._attributeList) {
       const value = attrSerializer ? attrSerializer(attr.name, attr.value) : attr.value
       if (value === undefined) continue
       // Optimize common case
@@ -1470,7 +1470,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * 2. Main: For each attribute attr in element's attributes, in the order
      * they are specified in the element's attribute list:
      */
-    for (const attr of node.attributes) {
+    for (const attr of node._attributeList) {
       /**
        * _Note:_ The following conditional steps find namespace prefixes. Only
        * attributes in the XMLNS namespace are considered (e.g., attributes made
