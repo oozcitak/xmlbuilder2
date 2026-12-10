@@ -425,6 +425,16 @@ export type BaseWriterOptions = {
  */
 export type SerializerOptions = {
   /**
+   * Serializes an element node.
+   *
+   * @param name - qualified element name
+   *
+   * @returns the name to serialize, or `undefined` to skip the element and its
+   * child nodes
+   */
+  element?: (name: string) => string | undefined
+
+  /**
    * Serializes a text node.
    *
    * @param data - node data

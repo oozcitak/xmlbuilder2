@@ -66,7 +66,7 @@ const obj = doc.end({
 
 {% capture escape_note %}
   Serializer functions receive and return raw node values. The serializer escapes
-  the returned value as usual, and checks it if the `wellFormed` option is set.
+  the returned value, and checks it if the `wellFormed` option is set.
 {% endcapture %}
 {% include note.html content=escape_note %}
 
@@ -78,6 +78,43 @@ const obj = doc.end({
 {% include note.html content=skip_note %}
 
 Following serializer functions can be provided:
+
+### element
+
+<details markdown="1">
+<summary><code><strong>element</strong>(<code>name</code>: string)</code></summary>
+<br/>
+
+Serializes an element node. The function should return the element name to serialize. The node
+along with its child nodes will be skipped if the function returns `undefined`.
+
+* `name` - qualified element name (e.g. `item` or `ns1:item`)
+
+```js
+const { create } = require('xmlbuilder2');
+
+const doc = create('<user><name>John Doe</name><password>secret</password></user>');
+
+const elementSerializer = function (name) {
+  return name === 'password' ? undefined : name.toUpperCase();
+};
+
+console.log(doc.end({
+  headless: true,
+  serializer: { element: elementSerializer }
+}));
+```
+```xml
+<USER><NAME>John Doe</NAME></USER>
+```
+
+{% capture element_note %}
+  Renaming an element only changes the name written to the output. Namespace
+  declarations are not added or removed, so a new prefix should already be declared.
+{% endcapture %}
+{% include note.html content=element_note %}
+
+</details>
 
 ### attribute
 
@@ -94,9 +131,14 @@ Serializes an element attribute or namespace declaration. The function should re
 const { create } = require('xmlbuilder2');
 
 const doc = create('<user name="John Doe" password="secret"><email>john.doe@example.com</email></user>');
+
+const attributeSerializer = function (name, value) {
+  return name === 'password' ? undefined : value;
+};
+
 console.log(doc.end({
   headless: true,
-  serializer: { attribute: (name, value) => name === 'password' ? undefined : value }
+  serializer: { attribute: attributeSerializer }
 }));
 ```
 ```xml
