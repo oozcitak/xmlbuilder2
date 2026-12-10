@@ -27,7 +27,8 @@ export class ObjectWriter extends BaseWriter<ObjectWriterOptions, XMLSerializedA
       format: "object",
       wellFormed: false,
       group: false,
-      verbose: false
+      verbose: false,
+      ordered: false
     }) as Required<ObjectWriterOptions>
   }
 
@@ -129,10 +130,13 @@ export class ObjectWriter extends BaseWriter<ObjectWriterOptions, XMLSerializedA
     const defInstructionKey = this._getNodeKey(NodeType.ProcessingInstruction)
     const defCdataKey = this._getNodeKey(NodeType.CData)
 
-    if (textCount === 1 && items.length === 1 && isString((items[0] as TextNode)["#"])) {
+    // top level keeps its keyed shape so the output still starts with the root element name
+    const ordered = options.ordered && items !== this._listRegister[0]
+
+    if (!ordered && textCount === 1 && items.length === 1 && isString((items[0] as TextNode)["#"])) {
       // special case of an element node with a single text node
       return (items[0] as TextNode)["#"]
-    } else if (hasNonUniqueNames) {
+    } else if (hasNonUniqueNames || ordered) {
       const obj: XMLSerializedAsObject | XMLSerializedAsObjectArray = { }
       // process attributes first
       for (let i = 0; i < items.length; i++) {
@@ -194,7 +198,7 @@ export class ObjectWriter extends BaseWriter<ObjectWriterOptions, XMLSerializedA
             break
         }
       }
-      obj[defTextKey] = result
+      if (result.length !== 0) obj[defTextKey] = result
       return obj
     } else {
       // all element nodes have unique names
