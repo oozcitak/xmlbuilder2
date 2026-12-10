@@ -153,8 +153,9 @@ export abstract class BaseReader<U extends string | ExpandObject> {
    * @param parent - parent node
    * @param namespace - node namespace
    * @param name - node name
+   * @param selfClosing - whether the element was written as a self-closing tag
    */
-  element(parent: XMLBuilder, namespace: string | null | undefined, name: string): XMLBuilder | undefined {
+  element(parent: XMLBuilder, namespace: string | null | undefined, name: string, selfClosing?: boolean): XMLBuilder | undefined {
     return this._element(parent, namespace, name)
   }
 
