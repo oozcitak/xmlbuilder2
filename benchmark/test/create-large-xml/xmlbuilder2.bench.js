@@ -15,19 +15,19 @@ export default function () {
           sku: `SKU-${i}-${j}-${k}`,
           price: (Math.random() * 1000).toFixed(2)
         })
-          .ele('name', {}, `Product ${k}`)
+          .ele('name').txt(`Product ${k}`)
           .up()
-          .ele('description', {}, `Description for product ${k} in subcategory ${j} of category ${i}`)
+          .ele('description').txt(`Description for product ${k} in subcategory ${j} of category ${i}`)
           .up()
           .ele('attributes')
-            .ele('weight', {}, (Math.random() * 10).toFixed(2))
+            .ele('weight').txt((Math.random() * 10).toFixed(2))
             .up()
-            .ele('color', {}, ['red', 'blue', 'green', 'yellow', 'black'][Math.floor(Math.random() * 5)])
+            .ele('color').txt(['red', 'blue', 'green', 'yellow', 'black'][Math.floor(Math.random() * 5)])
             .up()
-            .ele('available', {}, Math.random() > 0.5 ? 'true' : 'false');
+            .ele('available').txt(Math.random() > 0.5 ? 'true' : 'false');
       }
     }
   }
 
-  return root.end({ pretty: true });
+  return root.end({ prettyPrint: true });
 }

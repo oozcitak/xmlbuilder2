@@ -602,7 +602,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
 
     const localNameSet = requireWellFormed ? new LocalNameSet() : undefined
 
-    for (const attr of node.attributes) {
+    for (const attr of node._attributeList) {
       // Optimize common case
       if (!requireWellFormed && !ignoreNamespaceDefinitionAttribute && attr.namespaceURI === null) {
         this._push(this._writer.attribute(attr.localName,
@@ -711,7 +711,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
 
     let defaultNamespaceAttrValue: string | null = null
 
-    for (const attr of node.attributes) {
+    for (const attr of node._attributeList) {
       const attributeNamespace = attr.namespaceURI
       const attributePrefix = attr.prefix
       if (attributeNamespace === infraNamespace.XMLNS) {
