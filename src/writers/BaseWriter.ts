@@ -380,10 +380,6 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
       } else {
         qualifiedName = node.localName
       }
-
-      /** 11.4. Append the value of qualified name to markup. */
-      this.beginElement(qualifiedName)
-      this.openTagBegin(qualifiedName)
     } else {
       /**
        * 12. Otherwise, inherited ns is not equal to ns (the node's own
@@ -461,8 +457,6 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
         /**
          * 12.4.3. Append the value of qualified name to markup.
          */
-        this.beginElement(qualifiedName)
-        this.openTagBegin(qualifiedName)
 
         /** 12.5. Otherwise, if prefix is not null, then: */
       } else if (prefix !== null) {
@@ -491,8 +485,6 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
          */
         map.set(prefix, ns)
         qualifiedName += prefix + ':' + node.localName
-        this.beginElement(qualifiedName)
-        this.openTagBegin(qualifiedName)
 
         /**
          * 12.5.5. Append the following to markup, in the order listed:
@@ -550,8 +542,6 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
         /**
          * 12.6.4. Append the value of qualified name to markup.
          */
-        this.beginElement(qualifiedName)
-        this.openTagBegin(qualifiedName)
 
         /**
          * 12.6.5. Append the following to markup, in the order listed:
@@ -578,8 +568,6 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
       } else {
         qualifiedName += node.localName
         inheritedNS = ns
-        this.beginElement(qualifiedName)
-        this.openTagBegin(qualifiedName)
       }
     }
 
@@ -588,6 +576,12 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * attributes given map, prefix index, local prefixes map, ignore namespace
      * definition attribute flag, and require well-formed flag.
      */
+    const elementName = this._serializeElementName(qualifiedName, requireWellFormed)
+    if (elementName === undefined) return
+    qualifiedName = elementName
+    this.beginElement(qualifiedName)
+    this.openTagBegin(qualifiedName)
+
     attributes.push(...this._serializeAttributesNS(node, map, prefixIndex,
       localPrefixesMap, ignoreNamespaceDefinitionAttribute, requireWellFormed))
     this.attributes(attributes)
@@ -727,7 +721,8 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * 11.3. Otherwise, append to qualified name the value of node's
      * localName. The node's prefix if it exists, is dropped.
      */
-    const qualifiedName = node.localName
+    const qualifiedName = this._serializeElementName(node.localName, requireWellFormed)
+    if (qualifiedName === undefined) return
 
     /** 11.4. Append the value of qualified name to markup. */
     this.beginElement(qualifiedName)
@@ -878,6 +873,24 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
     for (let childNode = node._firstChild; childNode !== null; childNode = childNode._nextSibling) {
       this._serializeNode(childNode, requireWellFormed)
     }
+  }
+
+  /**
+   * Runs the custom element serializer, if any, on the given element name.
+   *
+   * @param name - qualified element name
+   * @param requireWellFormed - whether to check conformance
+   *
+   * @returns the element name to serialize, or `undefined` to skip the element
+   */
+  private _serializeElementName(name: string, requireWellFormed: boolean): string | undefined {
+    const serializer = this._writerOptions.serializer
+    if (!serializer || !serializer.element) return name
+    const newName = serializer.element(name)
+    if (requireWellFormed && newName !== undefined && !xml_isName(newName)) {
+      throw new Error("Element name contains invalid characters (well-formed required).")
+    }
+    return newName
   }
 
   /**

@@ -8,7 +8,7 @@ comments: false
 ---
 `xmlbuilder2` has built-in parsers for different serialization formats. These parsers
 can be modified or even completely replaced with custom parser functions. Custom parser
-functions are passed to `xmlbuilder2` with [builder options]({{ site.baseurl }}{% link pages/builder-functions.md %}#builder-options) while creating the document. 
+functions are passed to `xmlbuilder2` with [builder options]({{ site.baseurl }}{% link pages/builder-functions.md %}#builder-options) while creating the document.
 
 Here is a simple custom parser function which skips comment nodes while parsing:
 
@@ -55,7 +55,7 @@ console.log(doc.end({ prettyPrint: true }));
 {% endcapture %}
 {% include note.html content=base_functions_note %}
 
-Following parser functions can be overwritten:
+Following parser functions can be provided:
 
 ### parse
 The `parse` function parses the given serialized document and creates an XML tree.
@@ -101,7 +101,7 @@ Creates a DocType node. The function should return its parent node (usually the 
 <summary><code><strong>element</strong>(<code>parent</code>: XMLBuilder, <code>namespace</code>: string | null | undefined, <code>name</code>: string)</code></summary>
 <br/>
 
-Creates an element node. The function should return the new element node. The node 
+Creates an element node. The function should return the new element node. The node
 along with its child nodes will be skipped if the function returns `undefined`.
 
 * `parent` - parent builder object (the document or an element node) to receive parsed content
@@ -120,7 +120,7 @@ const obj = {
     },
     '-': { // no namespace
       'node3': ''
-    }    
+    }
   }
 };
 

@@ -29,7 +29,7 @@ $$.suite('custom serializer examples in wiki', () => {
   })
 
   $$.test('object output', () => {
-    const doc = $$.create('<user name="jdoe" password="secret"><email>jdoe@example.com</email></user>')
+    const doc = $$.create('<user name="John Doe" password="secret"><email>john.doe@example.com</email></user>')
     const obj = doc.end({
       format: 'object',
       serializer: {
@@ -40,20 +40,29 @@ $$.suite('custom serializer examples in wiki', () => {
 
     $$.deepEqual(obj, {
       user: {
-        '@name': 'jdoe',
+        '@name': 'John Doe',
         '@password': '***',
-        email: 'JDOE@EXAMPLE.COM'
+        email: 'JOHN.DOE@EXAMPLE.COM'
       }
     })
   })
 
+  $$.test('rename and skip elements', () => {
+    const doc = $$.create('<user><name>John Doe</name><password>secret</password></user>')
+
+    $$.deepEqual(doc.end({
+      headless: true,
+      serializer: { element: (name) => name === 'password' ? undefined : name.toUpperCase() }
+    }), '<USER><NAME>John Doe</NAME></USER>')
+  })
+
   $$.test('skip attribute', () => {
-    const doc = $$.create('<user name="jdoe" password="secret"><email>jdoe@example.com</email></user>')
+    const doc = $$.create('<user name="John Doe" password="secret"><email>john.doe@example.com</email></user>')
 
     $$.deepEqual(doc.end({
       headless: true,
       serializer: { attribute: (name, value) => name === 'password' ? undefined : value }
-    }), '<user name="jdoe"><email>jdoe@example.com</email></user>')
+    }), '<user name="John Doe"><email>john.doe@example.com</email></user>')
   })
 
 })
