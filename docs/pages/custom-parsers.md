@@ -98,7 +98,7 @@ Creates a DocType node. The function should return its parent node (usually the 
 ### element
 
 <details markdown="1">
-<summary><code><strong>element</strong>(<code>parent</code>: XMLBuilder, <code>namespace</code>: string | null | undefined, <code>name</code>: string)</code></summary>
+<summary><code><strong>element</strong>(<code>parent</code>: XMLBuilder, <code>namespace</code>: string | null | undefined, <code>name</code>: string, <code>selfClosing</code>?: boolean)</code></summary>
 <br/>
 
 Creates an element node. The function should return the new element node. The node
@@ -107,6 +107,7 @@ along with its child nodes will be skipped if the function returns `undefined`.
 * `parent` - parent builder object (the document or an element node) to receive parsed content
 * `namespace` - element namespace
 * `name` - node name
+* `selfClosing` - `true` if the element was written as a self-closing tag (e.g. `<node/>`), `false` otherwise. Only set while parsing XML strings.
 
 Following custom element parser function allows namespace scopes:
 ```js

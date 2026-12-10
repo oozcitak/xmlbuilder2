@@ -17,7 +17,7 @@ export class XMLReader extends BaseReader<string> {
 
   /**
    * Parses the given document representation.
-   * 
+   *
    * @param node - node receive parsed XML nodes
    * @param str - XML document string to parse
    */
@@ -108,9 +108,7 @@ export class XMLReader extends BaseReader<string> {
           if (prefix === "xml") namespace = infraNamespace.XML
 
           // create the DOM element node
-          const elementNode = (namespace !== null ?
-            this.element(context, namespace, elementName) :
-            this.element(context, undefined, elementName))
+          const elementNode = this.element(context, namespace === null ? undefined : namespace, elementName, element.selfClosing)
           if (elementNode === undefined) break
           if (context.node === node.node) lastChild = elementNode
 

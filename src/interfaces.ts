@@ -366,10 +366,11 @@ export type ParserOptions = {
    * @param parent - parent node
    * @param namespace - element namespace
    * @param name - node name
+   * @param selfClosing - whether the element was written as a self-closing tag
    *
    * @returns the new element node
    */
-  element?: (parent: XMLBuilder, namespace: string | null | undefined, name: string) => XMLBuilder | undefined
+  element?: (parent: XMLBuilder, namespace: string | null | undefined, name: string, selfClosing?: boolean) => XMLBuilder | undefined
 
   /**
    * Creates an attribute or namespace declaration.
