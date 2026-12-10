@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented in this file. This project adheres to [Semantic Versioning](http://semver.org/#semantic-versioning-200).
 
+## [5.1.0] - 2026-12-10
+
+### Features
+
+- Added custom serializers, including a custom element serializer (see [#47](https://github.com/oozcitak/xmlbuilder2/issues/47)).
+- Added the `ordered` option to object, map, JSON and YAML writers to always output child nodes in document order (see [#104](https://github.com/oozcitak/xmlbuilder2/issues/104)).
+- Custom parsers now receive a `selfClosing` argument (see [#183](https://github.com/oozcitak/xmlbuilder2/issues/183)).
+
+### Bug Fixes
+
+- Whitespace in mixed content is now preserved (see [#163](https://github.com/oozcitak/xmlbuilder2/issues/163)).
+- CDATA sections and text-only content are kept on one line when pretty printing.
+- Whitespace-only text is replaced with indentation when pretty printing.
+- Mixed content is no longer indented when streaming with `prettyPrint`.
+- The callback builder drops whitespace-only text after an element's closing tag.
+
+### Performance
+
+- Updated `@oozcitak/dom` to 5.2.1, which speeds up parsing, serialization and tree mutation.
+- Writers and builders access DOM objects directly instead of through proxies.
+
 ## [5.0.0] - 2026-12-08
 
 ### BREAKING CHANGES
@@ -367,3 +388,4 @@ All notable changes to this project are documented in this file. This project ad
 [4.0.3]: https://github.com/oozcitak/xmlbuilder2/compare/v4.0.2...v4.0.3
 [4.1.0]: https://github.com/oozcitak/xmlbuilder2/compare/v4.0.3...v4.1.0
 [5.0.0]: https://github.com/oozcitak/xmlbuilder2/compare/v4.1.0...v5.0.0
+[5.1.0]: https://github.com/oozcitak/xmlbuilder2/compare/v5.0.0...v5.1.0
