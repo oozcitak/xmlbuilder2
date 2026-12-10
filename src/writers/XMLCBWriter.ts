@@ -10,6 +10,10 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
   private _lineLength = 0
   // level of the element whose content is being written as is, or -1
   private _mixedContentLevel = -1
+  // whitespace-only text held back until the next node shows whether it is content or formatting
+  private _pendingText = ""
+  // whether the current element has had only text since its start tag
+  private _textOnly = false
 
   /**
    * Initializes a new instance of `XMLCBWriter`.
@@ -57,6 +61,7 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
   }
   /** @inheritdoc */
   comment(data: string): string {
+    this._dropPendingText()
     return this._beginLine() + "<!--" + data + "-->"
   }
   /** @inheritdoc */
@@ -64,11 +69,17 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
     if (this._writerOptions.prettyPrint && this._writerOptions.indentTextOnlyNodes) {
       return this._beginLine() + data
     }
-    if (!whitespaceOnlyRegex.test(data)) this._beginMixedContent()
-    return data
+    if (!whitespaceOnlyRegex.test(data)) {
+      this._beginMixedContent()
+    } else if (this._writerOptions.prettyPrint && this._mixedContentLevel === -1 && this.level > 0) {
+      this._pendingText += data
+      return ""
+    }
+    return this._takePendingText() + data
   }
   /** @inheritdoc */
   instruction(target: string, data: string): string {
+    this._dropPendingText()
     if (data) {
       return this._beginLine() + "<?" + target + " " + data + "?>"
     } else {
@@ -77,11 +88,16 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
   }
   /** @inheritdoc */
   cdata(data: string): string {
-    if (!this._writerOptions.indentTextOnlyNodes && data !== '') this._beginMixedContent()
+    if (!this._writerOptions.indentTextOnlyNodes && data !== '') {
+      this._beginMixedContent()
+      return this._takePendingText() + "<![CDATA[" + data + "]]>"
+    }
+    this._pendingText = ""
     return this._beginLine() + "<![CDATA[" + data + "]]>"
   }
   /** @inheritdoc */
   openTagBegin(name: string): string {
+    this._dropPendingText()
     this._lineLength += 1 + name.length
     return this._beginLine() + "<" + name
   }
@@ -98,14 +114,19 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
         return "/>"
       }
     } else {
+      this._textOnly = true
       return ">"
     }
   }
   /** @inheritdoc */
   closeTag(name: string, hasTextPayload?: boolean): string {
-    const ending = (hasTextPayload && !this._writerOptions.indentTextOnlyNodes) ? '' : this._beginLine();
+    // whitespace-only text is kept only when it is the whole content of the element
+    const textOnly = this._textOnly
+    const text = textOnly ? this._takePendingText() : ""
+    this._dropPendingText()
+    const ending = (hasTextPayload && textOnly && !this._writerOptions.indentTextOnlyNodes) ? '' : this._beginLine();
     if (this.level < this._mixedContentLevel) this._mixedContentLevel = -1
-    return ending + "</" + name + ">";
+    return text + ending + "</" + name + ">";
   }
   /** @inheritdoc */
   attribute(name: string, value: string): string {
@@ -134,6 +155,23 @@ export class XMLCBWriter extends BaseCBWriter<XMLCBWriterOptions> {
     if (this._writerOptions.prettyPrint && this._mixedContentLevel === -1 && this.level > 0) {
       this._mixedContentLevel = this.level
     }
+  }
+
+  /**
+   * Returns and clears held back whitespace-only text.
+   */
+  private _takePendingText(): string {
+    const text = this._pendingText
+    this._pendingText = ""
+    return text
+  }
+
+  /**
+   * Discards held back whitespace-only text since a child node follows it.
+   */
+  private _dropPendingText(): void {
+    this._pendingText = ""
+    this._textOnly = false
   }
 
   /**

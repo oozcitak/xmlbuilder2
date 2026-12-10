@@ -199,6 +199,30 @@ $$.suite('XMLStream options', () => {
       </root>`)
   })
 
+  $$.test('prettyPrint drops whitespace-only text between nodes', async () => {
+    const xmlStream = $$.createCB({ prettyPrint: true })
+    xmlStream.ele('root')
+      .ele('a').txt('x').up().txt(' ') // space should be dropped
+      .ele('b').txt('y').up().txt('\n') // newline should be dropped
+      .ele('c').txt('  ').up() // space should be kept (element text)
+      .ele('d')
+        .ele('e').up().txt(' ') // space should be dropped
+        .com('c')
+      .up()
+      .end()
+
+    await $$.expectCBResult(xmlStream, $$.t`
+      <root>
+        <a>x</a>
+        <b>y</b>
+        <c>  </c>
+        <d>
+          <e/>
+          <!--c-->
+        </d>
+      </root>`)
+  })
+
   $$.test('prettyPrint stops indenting inside mixed content', async () => {
     const xmlStream = $$.createCB({ prettyPrint: true })
     xmlStream.ele('sec')
