@@ -5,13 +5,14 @@ import {
 } from "../interfaces"
 import { applyDefaults, isString, isObject } from "@oozcitak/util"
 import { fragment, create } from "./BuilderFunctions"
+import { XMLBuilderImpl } from "./XMLBuilderImpl"
 import {
   xml_isName, xml_isLegalChar, xml_isPubidChar
 } from "@oozcitak/dom/lib/algorithm"
 import { namespace as infraNamespace } from "@oozcitak/infra"
 import { NamespacePrefixMap } from "@oozcitak/dom/lib/serializer/NamespacePrefixMap"
 import {
-  Comment, Text, ProcessingInstruction, CDATASection, DocumentType, Element, Node
+  Comment, Text, ProcessingInstruction, CDATASection, DocumentType, Element, Node, Document
 } from "@oozcitak/dom/lib/dom/interfaces"
 import { LocalNameSet } from "@oozcitak/dom/lib/serializer/LocalNameSet"
 import { Guard } from "@oozcitak/dom/lib/util"
@@ -59,6 +60,8 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
   ]> = []
   private _prefixMap: NamespacePrefixMap
   private _prefixIndex: PrefixIndex
+  private _nodeDoc?: Document
+  private _objectDoc?: Document
 
   private _ended = false
 
@@ -117,7 +120,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
 
     // parse if JS object or XML or JSON string
     if (isObject(p1) || (isString(p1) && (/^\s*</.test(p1) || /^\s*[\{\[]/.test(p1) || /^(\s*|(#.*)|(%.*))*---/.test(p1)))) {
-      const frag = fragment().set(this._options as unknown as Partial<XMLBuilderOptions>)
+      const frag = this._objectFragment()
       try {
         frag.ele(p1 as any)
       } catch (err) {
@@ -139,7 +142,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
     }
 
     try {
-      this._currentElement = fragment(this._builderOptions).ele(p1 as any, p2 as any, p3 as any)
+      this._currentElement = this._nodeFragment().ele(p1 as any, p2 as any, p3 as any)
     } catch (err) {
       this.emit("error", err)
       return this
@@ -180,7 +183,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
 
     let node: Comment
     try {
-      node = fragment(this._builderOptions).com(content).first().node as Comment
+      node = this._nodeFragment().com(content).first().node as Comment
     } catch (err) {
       /* istanbul ignore next */
       this.emit("error", err)
@@ -208,7 +211,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
 
     let node: Text
     try {
-      node = fragment(this._builderOptions).txt(content).first().node as Text
+      node = this._nodeFragment().txt(content).first().node as Text
     } catch (err) {
       /* istanbul ignore next */
       this.emit("error", err)
@@ -239,7 +242,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
 
     let node: ProcessingInstruction
     try {
-      node = fragment(this._builderOptions).ins(target as any, content).first().node as ProcessingInstruction
+      node = this._nodeFragment().ins(target as any, content).first().node as ProcessingInstruction
     } catch (err) {
       /* istanbul ignore next */
       this.emit("error", err)
@@ -268,7 +271,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
 
     let node: CDATASection
     try {
-      node = fragment(this._builderOptions).dat(content).first().node as CDATASection
+      node = this._nodeFragment().dat(content).first().node as CDATASection
     } catch (err) {
       this.emit("error", err)
       return this
@@ -340,7 +343,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
 
   /** @inheritdoc */
   import(node: XMLBuilder): this {
-    const frag = fragment().set(this._options as unknown as Partial<XMLBuilderOptions>)
+    const frag = this._objectFragment()
     try {
       frag.import(node)
     } catch (err) {
@@ -352,6 +355,25 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
       this._fromNode(node)
     }
     return this
+  }
+
+  /**
+   * Returns an empty fragment for building a single node. Its owner document is
+   * created once, since creating it and applying options for every node is slow.
+   */
+  private _nodeFragment(): XMLBuilder {
+    this._nodeDoc ??= fragment(this._builderOptions).node.ownerDocument as Document
+    return new XMLBuilderImpl(this._nodeDoc.createDocumentFragment())
+  }
+
+  /**
+   * Returns an empty fragment, with all builder options, for converting JS objects
+   * and imported nodes. Its owner document is created once.
+   */
+  private _objectFragment(): XMLBuilder {
+    this._objectDoc ??= fragment().set(this._options as unknown as Partial<XMLBuilderOptions>)
+      .node.ownerDocument as Document
+    return new XMLBuilderImpl(this._objectDoc.createDocumentFragment())
   }
 
   /** @inheritdoc */
