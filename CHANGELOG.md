@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. This project adheres to [Semantic Versioning](http://semver.org/#semantic-versioning-200).
 
+## [5.1.1] - 2026-12-10
+
+### Performance
+
+- The callback builder creates its internal documents once instead of for every node, making it up to 8 times faster.
+
 ## [5.1.0] - 2026-12-10
 
 ### Features
@@ -389,3 +395,4 @@ All notable changes to this project are documented in this file. This project ad
 [4.1.0]: https://github.com/oozcitak/xmlbuilder2/compare/v4.0.3...v4.1.0
 [5.0.0]: https://github.com/oozcitak/xmlbuilder2/compare/v4.1.0...v5.0.0
 [5.1.0]: https://github.com/oozcitak/xmlbuilder2/compare/v5.0.0...v5.1.0
+[5.1.1]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.0...v5.1.1
