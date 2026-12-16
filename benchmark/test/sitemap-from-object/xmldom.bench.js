@@ -1,7 +1,6 @@
 import { DOMImplementation, XMLSerializer } from '@xmldom/xmldom';
+import { articles } from './data.js';
 
-// Issue #70: sitemap built from a JS object (500k urls there; fewer here to keep runs short)
-const articles = Array.from({ length: 10_000 }, () => ({ loc: 'https://example.org', changefreq: 'weekly', priority: 0.6 }));
 const XSI = 'http://www.w3.org/2001/XMLSchema-instance';
 const SM = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 
