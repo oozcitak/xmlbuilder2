@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Security fixes are released for the latest `4.x` version. Older versions are *not* supported. 
+Security fixes are released for the latest major version. Older versions are *not* supported.
 
 ## Reporting a Vulnerability
 
