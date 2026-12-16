@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. This project adheres to [Semantic Versioning](http://semver.org/#semantic-versioning-200).
 
+## [5.1.2] - 2026-12-16
+
+### Security
+
+- YAML documents with cyclic aliases, or aliases that expand to a very large document, are now rejected instead of exhausting memory.
+
 ## [5.1.1] - 2026-12-10
 
 ### Performance
@@ -396,3 +402,4 @@ All notable changes to this project are documented in this file. This project ad
 [5.0.0]: https://github.com/oozcitak/xmlbuilder2/compare/v4.1.0...v5.0.0
 [5.1.0]: https://github.com/oozcitak/xmlbuilder2/compare/v5.0.0...v5.1.0
 [5.1.1]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.0...v5.1.1
+[5.1.2]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.1...v5.1.2

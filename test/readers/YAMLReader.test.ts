@@ -57,4 +57,52 @@ $$.suite('YAMLReader', () => {
     $$.deepEqual(doc.end(), '<?xml version="1.0"?>')
   })
 
+  $$.test('aliases', () => {
+    const yaml = '---\nroot:\n  base: &base { env: { a: 1 } }\n' +
+      Array.from({ length: 500 }, (_, i) => `  s${i}:\n    <<: *base\n  t${i}: *base`).join('\n')
+
+    $$.deepEqual($$.create(yaml).end({ headless: true }),
+      '<root><base><env><a>1</a></env></base>' +
+      Array.from({ length: 500 }, (_, i) =>
+        `<s${i}><env><a>1</a></env></s${i}><t${i}><env><a>1</a></env></t${i}>`).join('') +
+      '</root>')
+  })
+
+  $$.test('large document without aliases', () => {
+    const yaml = '---\nroot:\n  a: [' + Array(150000).fill('1').join(',') + ']'
+    $$.deepEqual($$.create(yaml).root().node.childNodes.length, 150000)
+  })
+
+  $$.test('nested aliases that expand exponentially', async () => {
+    const lines = ['---', 'root:', '  l0: &l0 value']
+    for (let i = 1; i <= 20; i++) {
+      lines.push(`  l${i}: &l${i} [${Array(5).fill(`*l${i - 1}`).join(',')}]`)
+    }
+    const yaml = lines.join('\n')
+
+    $$.throws(() => $$.create(yaml))
+    $$.throws(() => $$.fragment(yaml))
+    $$.throws(() => $$.convert(yaml, { format: 'object' }))
+    $$.throws(() => $$.create().ele('r').ele(yaml))
+
+    const stream = $$.createCB()
+    await $$.expectCBError(stream, () => stream.ele('r').ele(yaml))
+  })
+
+  $$.test('aliases that repeat a wide list', () => {
+    const yaml = '---\nroot:\n  w: &w [' + Array(5000).fill('a').join(',') + ']\n' +
+      Array.from({ length: 100 }, (_, i) => `  s${i}: *w`).join('\n')
+    $$.throws(() => $$.create(yaml))
+  })
+
+  $$.test('aliases that repeat a long string', () => {
+    const yaml = '---\nroot:\n  s: &s ' + 'x'.repeat(100000) +
+      '\n  i: [' + Array(1000).fill('*s').join(',') + ']'
+    $$.throws(() => $$.create(yaml))
+  })
+
+  $$.test('cyclic aliases', () => {
+    $$.throws(() => $$.create('---\nroot: &root\n  child: *root'))
+  })
+
 })
