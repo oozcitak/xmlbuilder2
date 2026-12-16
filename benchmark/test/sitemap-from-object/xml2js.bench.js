@@ -1,7 +1,6 @@
 import { Builder } from 'xml2js';
+import { articles } from './data.js';
 
-// Issue #70: sitemap built from a JS object (500k urls there; fewer here to keep runs short)
-const articles = Array.from({ length: 10_000 }, () => ({ loc: 'https://example.org', changefreq: 'weekly', priority: 0.6 }));
 const builder = new Builder({ xmldec: { version: '1.0', encoding: 'UTF-8' }, renderOpts: { pretty: false } });
 
 export default function () {

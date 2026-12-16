@@ -1,7 +1,5 @@
 import { create } from '../../../lib/index.js';
-
-// Issue #70: sitemap built from a JS object (500k urls there; fewer here to keep runs short)
-const articles = Array.from({ length: 10_000 }, () => ({ loc: 'https://example.org', changefreq: 'weekly', priority: 0.6 }));
+import { articles } from './data.js';
 
 export default function () {
   return create({
