@@ -55,6 +55,7 @@ export function builder(options: XMLBuilderCreateOptions, nodes: Node[]): XMLBui
 export function builder(p1: XMLBuilderCreateOptions | Node | Node[],
   p2?: Node | Node[]): XMLBuilder | XMLBuilder[] {
 
+  if (p2 !== undefined) assertBuilderOptions(p1)
   const options = formatBuilderOptions(isXMLBuilderCreateOptions(p1) ? p1 : DefaultBuilderOptions)
   const nodes = Guard.isNode(p1) || isArray(p1) ? p1 : p2
   if (nodes === undefined) {
@@ -118,6 +119,7 @@ export function create(options: XMLBuilderCreateOptions,
 export function create(p1?: XMLBuilderCreateOptions | string | ExpandObject,
   p2?: string | ExpandObject): XMLBuilder {
 
+  if (p2 !== undefined) assertBuilderOptions(p1)
   const options = formatBuilderOptions(p1 === undefined || isXMLBuilderCreateOptions(p1) ?
     p1 : DefaultBuilderOptions)
   const contents: string | ExpandObject | undefined =
@@ -177,6 +179,7 @@ export function fragment(options: XMLBuilderCreateOptions,
 export function fragment(p1?: XMLBuilderCreateOptions | string | ExpandObject,
   p2?: string | ExpandObject): XMLBuilder {
 
+  if (p2 !== undefined) assertBuilderOptions(p1)
   const options = formatBuilderOptions(p1 === undefined || isXMLBuilderCreateOptions(p1) ?
     p1 : DefaultBuilderOptions)
   const contents: string | ExpandObject | undefined =
@@ -355,6 +358,8 @@ export function convert(builderOptions: XMLBuilderCreateOptions,
 export function convert(p1: XMLBuilderCreateOptions | string | ExpandObject,
   p2?: string | ExpandObject | WriterOptions, p3?: WriterOptions): XMLSerializedValue {
 
+  // contents cannot be followed by a string, so p1 must be builder options
+  if (p3 !== undefined || typeof p2 === "string") assertBuilderOptions(p1)
   let builderOptions: XMLBuilderCreateOptions
   let contents: string | ExpandObject
   let convertOptions: WriterOptions | undefined
@@ -381,6 +386,19 @@ function isXMLBuilderCreateOptions(obj: any): obj is XMLBuilderCreateOptions {
     }
   }
   return true
+}
+
+/**
+ * Throws on unknown keys when the arguments show that `obj` must be builder
+ * options. Single-argument calls stay ambiguous (#103).
+ */
+function assertBuilderOptions(obj: any): void {
+  if (!isPlainObject(obj)) return
+  for (const key in obj) {
+    if (Object.prototype.hasOwnProperty.call(obj, key) && !XMLBuilderOptionKeys.has(key)) {
+      throw new Error(`Invalid builder option: ${key}`)
+    }
+  }
 }
 
 function formatBuilderOptions(createOptions: XMLBuilderCreateOptions = {}) {

@@ -10,7 +10,8 @@ All notable changes to this project are documented in this file. This project ad
 
 ### Bug Fixes
 
-- Text and attribute values are no longer XML-escaped in object, map, JSON and YAML outputs (`&amp;`, `&lt;`, `&gt;` and `&quot;` now come out as `&`, `<`, `>` and `"`) (#287).
+- Text and attribute values are no longer escaped in object, map, JSON and YAML outputs.  `&amp;`, `&lt;`, `&gt;` and `&quot;` now come out as `&`, `<`, `>` and `"` (see [#287](https://github.com/oozcitak/xmlbuilder2/issues/287)).
+- `create`, `fragment`, `builder` and `convert` now throw on an unknown builder option (for example `create({ keepNullNodez: true }, xml)`), instead of silently treating it as document contents (see [#103](https://github.com/oozcitak/xmlbuilder2/issues/103)).
 
 ## [5.1.3] - 2026-12-16
 
