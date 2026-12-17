@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. This project adheres to [Semantic Versioning](http://semver.org/#semantic-versioning-200).
 
+## [5.1.4] - 2026-12-17
+
+### Security
+
+- Comment text containing `--` or ending with `-` is now rejected, so `-->` can no longer close a comment early and inject markup.
+
 ## [5.1.3] - 2026-12-16
 
 ### Security
@@ -403,3 +409,4 @@ All notable changes to this project are documented in this file. This project ad
 [5.1.0]: https://github.com/oozcitak/xmlbuilder2/compare/v5.0.0...v5.1.0
 [5.1.1]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.0...v5.1.1
 [5.1.3]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.1...v5.1.3
+[5.1.4]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.3...v5.1.4

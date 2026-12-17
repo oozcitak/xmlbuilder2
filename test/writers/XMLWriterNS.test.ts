@@ -348,9 +348,12 @@ $$.suite('XMLWriter with namespaces', () => {
   })
 
   $$.test('wellFormed checks - invalid comment node', () => {
-    const ele1 = $$.create().ele('ns', 'root').com('--')
+    // builder rejects these, so create the comments through the DOM
+    const ele1 = $$.create().ele('ns', 'root')
+    ele1.node.appendChild(ele1.node.ownerDocument!.createComment('--'))
     $$.throws(() => ele1.end({ wellFormed: true }))
-    const ele2 = $$.create().ele('ns', 'root').com('text-')
+    const ele2 = $$.create().ele('ns', 'root')
+    ele2.node.appendChild(ele2.node.ownerDocument!.createComment('text-'))
     $$.throws(() => ele2.end({ wellFormed: true }))
   })
 

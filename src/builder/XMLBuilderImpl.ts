@@ -299,8 +299,13 @@ export class XMLBuilderImpl implements XMLBuilder {
       }
     }
 
-    const child = this._doc.createComment(
-      sanitizeInput(content, this._options.invalidCharReplacement))
+    const data = sanitizeInput(content, this._options.invalidCharReplacement)
+    // always reject "--" so that content containing "-->" won't close the comment
+    // early and let the rest of the text be parsed as markup
+    if (data.indexOf("--") !== -1 || data.endsWith("-")) {
+      throw new Error(`Comment data cannot contain "--" or end with "-". ${this._debugInfo()}`)
+    }
+    const child = this._doc.createComment(data)
     this.node.appendChild(child)
 
     return this
