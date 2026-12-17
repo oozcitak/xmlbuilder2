@@ -15,4 +15,3 @@ Please include:
 - the affected version
 - a description of the issue and its impact
 - steps or a minimal code sample to reproduce it
-

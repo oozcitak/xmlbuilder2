@@ -300,7 +300,7 @@ export class XMLBuilderImpl implements XMLBuilder {
     }
 
     const data = sanitizeInput(content, this._options.invalidCharReplacement)
-    // always reject, not only with wellFormed: "-->" would close the comment
+    // always reject "--" so that content containing "-->" won't close the comment
     // early and let the rest of the text be parsed as markup
     if (data.indexOf("--") !== -1 || data.endsWith("-")) {
       throw new Error(`Comment data cannot contain "--" or end with "-". ${this._debugInfo()}`)
