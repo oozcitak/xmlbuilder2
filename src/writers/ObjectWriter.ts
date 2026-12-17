@@ -15,6 +15,9 @@ export class ObjectWriter extends BaseWriter<ObjectWriterOptions, XMLSerializedA
   private _currentIndex!: number
   private _listRegister!: NodeList[]
 
+  // objects are not XML markup, so values are kept as they are
+  protected _escape = false
+
   /**
    * Initializes a new instance of `ObjectWriter`.
    *

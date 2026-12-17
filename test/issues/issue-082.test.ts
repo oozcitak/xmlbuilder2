@@ -16,23 +16,9 @@ $$.suite("Replicate issue", () => {
         },
       },
     }
-    const objProcessed = {
-      xliff: {
-        "@version": "1.2",
-        file: {
-          "@datatype": "plaintext",
-          "@source-language": "en",
-          body: {
-            "@id": "test",
-            source: "&lt;this&gt; test &lt;/this&gt;"
-          },
-        },
-      },
-    }
-
     const str = $$.convert(obj, { prettyPrint: true })
     const obj2 = $$.convert(str, { format: "object" })
-    $$.deepEqual(obj2, objProcessed)
+    $$.deepEqual(obj2, obj)
   })
 
 })
