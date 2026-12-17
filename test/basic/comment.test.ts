@@ -17,4 +17,14 @@ $$.suite('com()', () => {
       `)
   })
 
+  $$.test('invalid comment data', () => {
+    const root = $$.create().ele('root')
+    $$.throws(() => root.com('user input --><injected>evil</injected><!--'))
+    $$.throws(() => root.com('a -- b'))
+    $$.throws(() => root.com('text-'))
+    $$.throws(() => $$.create({ '!': 'a --><b/>' }))
+    $$.throws(() => $$.create().ele({ root: { '!': 'a --><b/>' } }))
+    $$.deepEqual(root.com('a - b').end({ headless: true }), '<root><!--a - b--></root>')
+  })
+
 })

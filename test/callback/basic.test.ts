@@ -199,4 +199,10 @@ $$.suite('basic callback API tests', () => {
     await $$.expectCBError(xmlStream, () => xmlStream.import(undefined as any))
   })
 
+  $$.test('invalid comment data', async () => {
+    const xmlStream = $$.createCB()
+    xmlStream.ele('root')
+    await $$.expectCBError(xmlStream, () => xmlStream.com('a --><injected/><!--'))
+  })
+
 })
