@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file. This project ad
 
 - Comment text containing `--` or ending with `-` is now rejected, so `-->` can no longer close a comment early and inject markup.
 
+### Bug Fixes
+
+- Text and attribute values are no longer XML-escaped in object, map, JSON and YAML outputs (`&amp;`, `&lt;`, `&gt;` and `&quot;` now come out as `&`, `<`, `>` and `"`) (#287).
+
 ## [5.1.3] - 2026-12-16
 
 ### Security

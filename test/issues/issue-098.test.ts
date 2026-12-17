@@ -10,7 +10,7 @@ $$.suite("Replicate issue", () => {
     const obj = $$.create(xmlStr).end({ format: 'object' })
     $$.deepEqual(obj,
       {
-        description: "I'm &lt;b&gt;bold&lt;/b&gt;"
+        description: "I'm <b>bold</b>"
       }
     )
   })

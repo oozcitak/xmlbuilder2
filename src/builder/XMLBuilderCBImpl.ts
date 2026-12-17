@@ -224,8 +224,10 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
       return this
     }
 
-    const markup = node.data.replace(nonEntityAmpersandRegex, '&amp;')
-      .replace(encodeTextValueRegex, token => encodeTextValueLookup[token])
+    // JSON and YAML are not XML markup, so values are kept as they are
+    const markup = this._options.format !== "xml" ? node.data :
+      node.data.replace(nonEntityAmpersandRegex, '&amp;')
+        .replace(encodeTextValueRegex, token => encodeTextValueLookup[token])
 
     this._push(this._writer.text(markup))
     const lastEl = this._openTags[this._openTags.length - 1]
@@ -715,6 +717,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
     }
 
     if (value === null) return ""
+    if (this._options.format !== "xml") return value
 
     return value.replace(nonEntityAmpersandRegex, '&amp;')
       .replace(encodeAttributeValueRegex, token => encodeAttributeValueLookup[token])

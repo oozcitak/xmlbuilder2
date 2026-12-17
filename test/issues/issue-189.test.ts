@@ -6,7 +6,7 @@ $$.suite('Replicate issue', () => {
     const expectedOutput = {
       content: {
         Label: {
-          '@text': 'SUPPLY&#10;AIR'
+          '@text': 'SUPPLY\nAIR'
         }
       }
     }
@@ -15,7 +15,8 @@ $$.suite('Replicate issue', () => {
   <Label text="SUPPLY&#xa;AIR"/>
 </content>
     `;
-    const obj = $$.create(xml).end({ format: 'object' });
-    $$.deepEqual(obj, expectedOutput)
+    const doc = $$.create(xml)
+    $$.deepEqual(doc.end({ format: 'object' }), expectedOutput)
+    $$.deepEqual(doc.end({ headless: true }), '<content><Label text="SUPPLY&#10;AIR"/></content>')
   });
 });

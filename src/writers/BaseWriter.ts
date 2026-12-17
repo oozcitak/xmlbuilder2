@@ -23,6 +23,8 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
 
   protected _builderOptions: XMLBuilderOptions
   protected _writerOptions!: Required<T>
+  /** Whether text and attribute values are escaped as XML markup */
+  protected _escape = true
 
   /**
    * Initializes a new instance of `BaseWriter`.
@@ -951,6 +953,11 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * 5. Replace any occurrences of ">" in markup by "&gt;".
      * 6. Return the value of markup.
      */
+    if (!this._escape) {
+      this.text(data)
+      return
+    }
+
     const markup = data
       .replace(nonEntityAmpersandRegex, '&amp;')
       .replace(encodeTextValueRegex, (tag) => encodeTextValueLookup[tag])
@@ -1616,6 +1623,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
      * 2. If attribute value is null, then return the empty string.
      */
     if (value === null) return ""
+    if (!this._escape) return value
 
     /**
      * 3. Otherwise, attribute value is a string. Return the value of attribute

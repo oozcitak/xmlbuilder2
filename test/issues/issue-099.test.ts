@@ -6,7 +6,7 @@ $$.suite("Replicate issue", () => {
     const xmlResponse = $$.create('<ssid>Me &amp; Myself&apos;s WiFi &copy;&#x1D306;</ssid>');
     const networkResponse = xmlResponse.end({format: 'object'});
     $$.deepEqual(networkResponse, {
-      ssid: `Me &amp; Myself's WiFi &copy;𝌆`
+      ssid: `Me & Myself's WiFi &copy;𝌆`
     })
   })
 
@@ -14,7 +14,7 @@ $$.suite("Replicate issue", () => {
     const xmlResponse = $$.create('<ssid>Me &amp; Myself&apos;s WiFi &#x1D306;</ssid>');
     const networkResponse = xmlResponse.end({format: 'object'});
     $$.deepEqual(networkResponse, {
-      ssid: `Me &amp; Myself's WiFi 𝌆`
+      ssid: `Me & Myself's WiFi 𝌆`
     })
   })
 })
