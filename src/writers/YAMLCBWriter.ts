@@ -8,6 +8,7 @@ export class YAMLCBWriter extends BaseCBWriter<YAMLCBWriterOptions> {
 
   private _rootWritten = false
   private _additionalLevel = 0
+  private _isEmpty = false
 
   /**
    * Initializes a new instance of `BaseCBWriter`.
@@ -88,19 +89,19 @@ export class YAMLCBWriter extends BaseCBWriter<YAMLCBWriterOptions> {
     this.hasData = true
     this._additionalLevel++
     str += this._beginLine(true) + this._key(this._builderOptions.convert.text)
+    this._isEmpty = true
     return str
   }
   /** @inheritdoc */
   openTagEnd(name: string, selfClosing: boolean, voidElement: boolean): string {
-    if (selfClosing) {
-      return " " + this._val("")
-    }
-    return ""
+    return selfClosing ? this.closeTag(name) : ""
   }
   /** @inheritdoc */
   closeTag(name: string): string {
     this._additionalLevel--
-    return ""
+    const str = this._isEmpty ? " " + this._val("") : ""
+    this._isEmpty = false
+    return str
   }
   /** @inheritdoc */
   beginElement(name: string): void { }
@@ -112,6 +113,7 @@ export class YAMLCBWriter extends BaseCBWriter<YAMLCBWriterOptions> {
    * mode.
    */
   private _beginLine(suppressArray = false): string {
+    this._isEmpty = false
     return (this.hasData ? this._writerOptions.newline : "") +
       this._indent(this._writerOptions.offset + this.level, suppressArray)
   }

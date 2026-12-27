@@ -113,6 +113,33 @@ $$.suite('YAMLCBWriter', () => {
     `)
   })
 
+  $$.test('attributes without child nodes', async () => {
+    const xmlStream = $$.createCB({ format: "yaml" })
+    xmlStream.ele('root')
+      .ele('a', { x: "1", y: "2" }).up()
+      .ele('b').up()
+      .ele('ns', 'c').up()
+      .end()
+
+    const yamlStr = await $$.getCBResult(xmlStream)
+    $$.deepEqual(yamlStr, $$.t`
+    ---
+    "root":
+      "#":
+      - "a":
+          "#":
+          - "@x": "1"
+          - "@y": "2"
+      - "b":
+          "#": ""
+      - "c":
+          "#":
+          - "@xmlns": "ns"
+    `)
+    $$.deepEqual($$.convert(yamlStr, { headless: true }),
+      '<root><a x="1" y="2"/><b></b><c xmlns="ns"/></root>')
+  })
+
   $$.test('round trip', async () => {
     const obj = {
       ele: "simple element",
