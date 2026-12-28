@@ -36,4 +36,34 @@ $$.suite('XMLReader', () => {
     $$.deepEqual(baz.toString(), '<Qbaz/>')
   })
 
+  $$.test('deeply nested elements are parsed in linear time', () => {
+    const depth = 20000
+    for (const [root, tag] of [['r', 'a'], ['r', 'a q:b="1"'], ['r xmlns:q="ns"', 'a q:b="1"'], ['r', 'q:a']]) {
+      const xml = `<${root}>` + `<${tag}>`.repeat(depth) + `</${tag.split(' ')[0]}>`.repeat(depth) + '</r>'
+      const start = performance.now()
+      let node: any = $$.create(xml).root().node
+      // overflows the stack or takes many seconds if each element visits all its ancestors
+      $$.deepEqual(performance.now() - start < 2000, true)
+      let count = 0
+      while ((node = node.firstChild)) count++
+      $$.deepEqual(count, depth)
+    }
+  })
+
+  $$.test('namespace declarations apply only within their element', () => {
+    const root = $$.create(
+      '<r xmlns="d1" xmlns:p="p1"><a xmlns="d2" xmlns:p="p2"><b p:x="1"/><p:b/><c xmlns=""><d/></c></a><b p:x="1"/><p:b/></r>').root().node as any
+    const [a, b, pb] = root.childNodes
+    const [ab, apb, c] = a.childNodes
+    $$.deepEqual([root, a, ab, apb, c.firstChild, b, pb].map(n => n.namespaceURI), ['d1', 'd2', 'd2', 'p2', null, 'd1', 'p1'])
+    $$.deepEqual([ab, b].map(n => n.attributes.item(0).namespaceURI), ['p2', 'p1'])
+  })
+
+  $$.test('parsed elements inherit namespaces of the parent node', () => {
+    const parent = $$.create().ele('d1', 'r').att('xmlns:p', 'p1').ele('mid')
+    parent.ele('<a><p:b/></a><c/>')
+    const [a, c] = parent.node.childNodes as any
+    $$.deepEqual([a, a.firstChild, c].map(n => n.namespaceURI), ['d1', 'p1', 'd1'])
+  })
+
 })

@@ -6,8 +6,9 @@ import {
 import { NodeType } from "@oozcitak/dom/lib/dom/interfaces"
 import { namespace as infraNamespace } from "@oozcitak/infra"
 import { namespace_extractQName } from "@oozcitak/dom/lib/algorithm"
-import { XMLBuilder, XMLBuilderOptions } from "../interfaces"
+import { XMLBuilder, XMLBuilderOptions, DocumentWithSettings } from "../interfaces"
 import { BaseReader } from "./BaseReader"
+import { NamespaceScope } from "../builder/NamespaceScope"
 import { whitespaceOnlyRegex } from "../constants"
 
 /**
@@ -29,6 +30,27 @@ export class XMLReader extends BaseReader<string> {
     }
     const skipped = this._builderOptions.skipWhitespaceOnlyText ? this._skippedWhitespace(tokens) : undefined
 
+    // builder methods also use the scope while parsing
+    const doc = (node.node.ownerDocument || node.node) as DocumentWithSettings
+    const outerScope = doc._namespaceScope
+    const scope = doc._namespaceScope = new NamespaceScope(node.node)
+    try {
+      return this._parseTokens(node, tokens, skipped, scope)
+    } finally {
+      doc._namespaceScope = outerScope
+    }
+  }
+
+  /**
+   * Creates nodes from the given tokens.
+   *
+   * @param node - node receive parsed XML nodes
+   * @param tokens - all tokens of the document
+   * @param skipped - marks the tokens to skip
+   * @param scope - namespaces of open elements
+   */
+  private _parseTokens(node: XMLBuilder, tokens: XMLToken[], skipped: Uint8Array | undefined,
+    scope: NamespaceScope): XMLBuilder {
     let lastChild = node
     let context = node
 
@@ -80,7 +102,7 @@ export class XMLReader extends BaseReader<string> {
 
           // inherit namespace from parent
           const [prefix] = namespace_extractQName(elementName)
-          let namespace = context.node.lookupNamespaceURI(prefix)
+          let namespace = scope.lookup(context.node, prefix)
 
           // override namespace if there is a namespace declaration
           // attribute
@@ -124,7 +146,7 @@ export class XMLReader extends BaseReader<string> {
             } else if (attPrefix !== null) {
               // Default namespaces never apply to attributes, but a prefix
               // may be bound to the same URI as the default namespace.
-              attNamespace = elementNode.node.lookupNamespaceURI(attPrefix)
+              attNamespace = scope.lookup(elementNode.node, attPrefix)
               if (attNamespace === null) {
                 attNamespace = nsDeclarations[attPrefix] || null
               }
@@ -140,11 +162,13 @@ export class XMLReader extends BaseReader<string> {
 
           if (!element.selfClosing) {
             context = elementNode
+            scope.open(context.node)
           }
           break
         case TokenType.ClosingTag:
           /* istanbul ignore else */
           if (context.node.parentNode) {
+            scope.close(context.node)
             context = context.up()
           }
           break

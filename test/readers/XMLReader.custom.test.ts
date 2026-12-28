@@ -133,4 +133,17 @@ $$.suite('custom XMLReader', () => {
       </root>
       `)
   })
+
+  $$.test('namespace declared on an open element while parsing', () => {
+    const parser = {
+      comment(parent: any, data: string) { parent.up().att(data, 'late'); return undefined }
+    }
+    const names = (xml: string) => {
+      const root = $$.create({ parser }, xml).root().node as any
+      return root.firstChild.firstChild.namespaceURI
+    }
+    $$.deepEqual(names('<r><a><!--xmlns:p--><p:b/></a></r>'), 'late')
+    $$.deepEqual(names('<p:r xmlns="u" xmlns:p="v"><p:a><!--xmlns--><b/></p:a></p:r>'), 'late')
+  })
+
 })
