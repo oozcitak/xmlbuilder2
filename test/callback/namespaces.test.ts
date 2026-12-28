@@ -331,6 +331,24 @@ $$.suite('namespaces', () => {
       `)
   })
 
+  $$.test("html namespace - non-void elements without child nodes", async () => {
+    const xmlStream = $$.createCB({ prettyPrint: true })
+
+    xmlStream.ele('http://www.w3.org/1999/xhtml', 'body')
+      .ele('http://www.w3.org/1999/xhtml', 'script', { src: 'a.js' }).up()
+      .ele('http://www.w3.org/1999/xhtml', 'br').up()
+      .ele('http://www.w3.org/1999/xhtml', 'p').txt('text').up()
+      .end()
+
+    await $$.expectCBResult(xmlStream, $$.t`
+        <body xmlns="http://www.w3.org/1999/xhtml">
+          <script src="a.js"></script>
+          <br />
+          <p>text</p>
+        </body>
+        `)
+  })
+
   $$.test('void HTML element', async () => {
     const xmlStream = $$.createCB({ prettyPrint: true })
     xmlStream.ele('root')

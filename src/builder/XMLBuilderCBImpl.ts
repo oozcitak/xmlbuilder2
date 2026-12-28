@@ -508,6 +508,11 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
       this._writer.endElement(qualifiedName)
     } else {
       this._push(this._writer.openTagEnd(qualifiedName, false, false))
+      if (!hasChildren) {
+        // HTML elements are not self-closing unless they are void elements
+        this._push(this._writer.closeTag(qualifiedName, true))
+        this._writer.endElement(qualifiedName)
+      }
     }
 
     this._currentElementSerialized = true
