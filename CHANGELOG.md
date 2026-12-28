@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. This project ad
 ### Security
 
 - Checking whether a string is a YAML document no longer takes exponential time for strings such as a long run of `%` or `#` characters.
+- Parsing deeply nested XML no longer takes quadratic time.
 
 ## [5.1.4] - 2026-12-17
 

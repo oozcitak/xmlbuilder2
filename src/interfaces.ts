@@ -1,4 +1,5 @@
 import { Node, Document } from "@oozcitak/dom/lib/dom/interfaces"
+import type { NamespaceScope } from "./builder/NamespaceScope"
 
 /**
  * Represents a document with XML builder settings applied.
@@ -6,6 +7,7 @@ import { Node, Document } from "@oozcitak/dom/lib/dom/interfaces"
 export interface DocumentWithSettings extends Document {
   _xmlBuilderOptions: XMLBuilderOptions
   _isFragment?: boolean
+  _namespaceScope?: NamespaceScope
 }
 
 /**

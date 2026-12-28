@@ -97,7 +97,8 @@ export class XMLBuilderImpl implements XMLBuilder {
     // inherit namespace from parent
     if (namespace === undefined) {
       const [prefix] = namespace_extractQName(name)
-      namespace = parent.lookupNamespaceURI(prefix)
+      const scope = (doc as DocumentWithSettings)._namespaceScope
+      namespace = scope ? scope.lookup(parent, prefix) : parent.lookupNamespaceURI(prefix)
     }
 
     // create a child element node
@@ -210,6 +211,10 @@ export class XMLBuilderImpl implements XMLBuilder {
       eleNamespace = value
     }
 
+    if (prefix === "xmlns" || name === "xmlns") {
+      (this._doc as DocumentWithSettings)._namespaceScope?.changed(ele)
+    }
+
     // re-create the element node if its namespace changed
     // we can't simply change the namespaceURI since its read-only
     if (eleNamespace !== null) {
@@ -231,6 +236,7 @@ export class XMLBuilderImpl implements XMLBuilder {
     if (!Guard.isElementNode(this.node)) {
       throw new Error("An attribute can only be removed from an element node.")
     }
+    (this._doc as DocumentWithSettings)._namespaceScope?.changed(this.node)
 
     // get primitive values
     p1 = getValue(p1)
