@@ -23,7 +23,7 @@ import { YAMLCBWriter } from "../writers/YAMLCBWriter"
 import { EventEmitter } from "events"
 import {
    nonEntityAmpersandRegex, encodeTextValueRegex, encodeTextValueLookup,
-   encodeAttributeValueRegex, encodeAttributeValueLookup
+   encodeAttributeValueRegex, encodeAttributeValueLookup, yamlDocumentRegex
 } from "../constants"
 
 /**
@@ -119,7 +119,7 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
     p3?: AttributesObject): this {
 
     // parse if JS object or XML or JSON string
-    if (isObject(p1) || (isString(p1) && (/^\s*</.test(p1) || /^\s*[\{\[]/.test(p1) || /^(\s*|(#.*)|(%.*))*---/.test(p1)))) {
+    if (isObject(p1) || (isString(p1) && (/^\s*</.test(p1) || /^\s*[\{\[]/.test(p1) || yamlDocumentRegex.test(p1)))) {
       const frag = this._objectFragment()
       try {
         frag.ele(p1 as any)

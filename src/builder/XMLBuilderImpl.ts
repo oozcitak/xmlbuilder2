@@ -17,6 +17,7 @@ import {
 import { sanitizeInput } from "./dom"
 import { namespace as infraNamespace } from "@oozcitak/infra"
 import { ObjectReader, JSONReader, XMLReader, YAMLReader } from "../readers"
+import { yamlDocumentRegex } from "../constants"
 
 /**
  * Represents a wrapper that extends XML nodes to implement easy to use and
@@ -65,7 +66,7 @@ export class XMLBuilderImpl implements XMLBuilder {
     } else if (isString(p1) && p1 !== null && /^\s*[\{\[]/.test(p1)) {
       // parse JSON string
       return new JSONReader(this._options).parse(this, p1)
-    } else if (isString(p1) && p1 !== null && /^(\s*|(#.*)|(%.*))*---/.test(p1)) {
+    } else if (isString(p1) && p1 !== null && yamlDocumentRegex.test(p1)) {
       // parse YAML string
       return new YAMLReader(this._options).parse(this, p1)
     }
@@ -96,7 +97,8 @@ export class XMLBuilderImpl implements XMLBuilder {
     // inherit namespace from parent
     if (namespace === undefined) {
       const [prefix] = namespace_extractQName(name)
-      namespace = parent.lookupNamespaceURI(prefix)
+      const scope = (doc as DocumentWithSettings)._namespaceScope
+      namespace = scope ? scope.lookup(parent, prefix) : parent.lookupNamespaceURI(prefix)
     }
 
     // create a child element node
@@ -209,6 +211,10 @@ export class XMLBuilderImpl implements XMLBuilder {
       eleNamespace = value
     }
 
+    if (prefix === "xmlns" || name === "xmlns") {
+      (this._doc as DocumentWithSettings)._namespaceScope?.changed(ele)
+    }
+
     // re-create the element node if its namespace changed
     // we can't simply change the namespaceURI since its read-only
     if (eleNamespace !== null) {
@@ -230,6 +236,7 @@ export class XMLBuilderImpl implements XMLBuilder {
     if (!Guard.isElementNode(this.node)) {
       throw new Error("An attribute can only be removed from an element node.")
     }
+    (this._doc as DocumentWithSettings)._namespaceScope?.changed(this.node)
 
     // get primitive values
     p1 = getValue(p1)
@@ -380,6 +387,15 @@ export class XMLBuilderImpl implements XMLBuilder {
     // name must match document element
     if (this._doc.documentElement !== null && name !== this._doc.documentElement.tagName) {
       throw new Error("DocType name does not match document element name.")
+    }
+
+    // always reject identifiers which cannot be quoted, so that they won't end
+    // early and let the rest of the text be parsed as markup
+    if (pubID.indexOf('"') !== -1) {
+      throw new Error(`DocType public identifier cannot contain a quotation mark. ${this._debugInfo()}`)
+    }
+    if (sysID.indexOf('"') !== -1 && sysID.indexOf("'") !== -1) {
+      throw new Error(`DocType system identifier cannot contain both a quotation mark and an apostrophe. ${this._debugInfo()}`)
     }
 
     // create doctype node

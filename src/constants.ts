@@ -3,6 +3,11 @@
  */
 export const whitespaceOnlyRegex = /^[ \t\n\r]*$/
 
+/* Matches strings that start with a YAML document marker, optionally preceded by white space, comments and directives.
+ * Each line can only match in one way, otherwise matching takes exponential time.
+ */
+export const yamlDocumentRegex = /^\s*(?:[#%].*[\n\r\u2028\u2029]\s*)*(?:[#%].*)?---/
+
 export const nonEntityAmpersandRegex = /&(?![A-Za-z]+;|#\d+;)/g;
 export const entityNumberRegex = /&#(?:x([a-fA-F0-9]+)|([0-9]+));/g;
 

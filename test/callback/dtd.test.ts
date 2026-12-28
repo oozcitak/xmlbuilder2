@@ -54,4 +54,11 @@ $$.suite('dtd()', () => {
       <root xmlns="ns"/>`)
   })
 
+  $$.test('identifiers which cannot be quoted', async () => {
+    for (const ids of [{ pubID: 'a"><evil/>' }, { sysID: `a'"><evil/>` }]) {
+      const xmlStream = $$.createCB()
+      await $$.expectCBError(xmlStream, () => xmlStream.dtd({ name: 'root', ...ids }))
+    }
+  })
+
 })

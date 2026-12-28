@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file. This project adheres to [Semantic Versioning](http://semver.org/#semantic-versioning-200).
 
+## [5.1.5] - 2026-12-28
+
+### Security
+
+- Checking whether a string is a YAML document no longer takes exponential time for strings such as a long run of `%` or `#` characters.
+- Parsing deeply nested XML no longer takes quadratic time.
+- DocType public identifiers containing `"`, and system identifiers containing both `"` and `'`, are now rejected, so they can no longer end early and inject markup.
+- A `]` inside a quoted value, comment or processing instruction of the DocType internal subset no longer ends the subset early, which could make well-formed documents parse into a different tree.
+
+### Bug Fixes
+
+- The callback builder now writes the closing tag of empty HTML elements which are not void elements, such as `<script src="a.js"></script>`.
+- The callback builder no longer writes invalid YAML after an element without child nodes.
+
 ## [5.1.4] - 2026-12-17
 
 ### Security
@@ -415,3 +429,4 @@ All notable changes to this project are documented in this file. This project ad
 [5.1.1]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.0...v5.1.1
 [5.1.3]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.1...v5.1.3
 [5.1.4]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.3...v5.1.4
+[5.1.5]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.4...v5.1.5
