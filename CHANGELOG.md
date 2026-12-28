@@ -11,6 +11,11 @@ All notable changes to this project are documented in this file. This project ad
 - DocType public identifiers containing `"`, and system identifiers containing both `"` and `'`, are now rejected, so they can no longer end early and inject markup.
 - A `]` inside a quoted value, comment or processing instruction of the DocType internal subset no longer ends the subset early, which could make well-formed documents parse into a different tree.
 
+### Bug Fixes
+
+- The callback builder now writes the closing tag of empty HTML elements which are not void elements, such as `<script src="a.js"></script>`.
+- The callback builder no longer writes invalid YAML after an element without child nodes.
+
 ## [5.1.4] - 2026-12-17
 
 ### Security
