@@ -382,6 +382,15 @@ export class XMLBuilderImpl implements XMLBuilder {
       throw new Error("DocType name does not match document element name.")
     }
 
+    // always reject identifiers which cannot be quoted, so that they won't end
+    // early and let the rest of the text be parsed as markup
+    if (pubID.indexOf('"') !== -1) {
+      throw new Error(`DocType public identifier cannot contain a quotation mark. ${this._debugInfo()}`)
+    }
+    if (sysID.indexOf('"') !== -1 && sysID.indexOf("'") !== -1) {
+      throw new Error(`DocType system identifier cannot contain both a quotation mark and an apostrophe. ${this._debugInfo()}`)
+    }
+
     // create doctype node
     const docType = this._doc.implementation.createDocumentType(name, pubID, sysID)
 

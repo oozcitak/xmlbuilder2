@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. This project adheres to [Semantic Versioning](http://semver.org/#semantic-versioning-200).
 
+## [Unreleased]
+
+### Security
+
+- DocType public identifiers containing `"`, and system identifiers containing both `"` and `'`, are now rejected, so they can no longer end early and inject markup.
+
 ## [5.1.4] - 2026-12-17
 
 ### Security
