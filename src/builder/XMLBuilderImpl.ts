@@ -17,6 +17,7 @@ import {
 import { sanitizeInput } from "./dom"
 import { namespace as infraNamespace } from "@oozcitak/infra"
 import { ObjectReader, JSONReader, XMLReader, YAMLReader } from "../readers"
+import { yamlDocumentRegex } from "../constants"
 
 /**
  * Represents a wrapper that extends XML nodes to implement easy to use and
@@ -65,7 +66,7 @@ export class XMLBuilderImpl implements XMLBuilder {
     } else if (isString(p1) && p1 !== null && /^\s*[\{\[]/.test(p1)) {
       // parse JSON string
       return new JSONReader(this._options).parse(this, p1)
-    } else if (isString(p1) && p1 !== null && /^(\s*|(#.*)|(%.*))*---/.test(p1)) {
+    } else if (isString(p1) && p1 !== null && yamlDocumentRegex.test(p1)) {
       // parse YAML string
       return new YAMLReader(this._options).parse(this, p1)
     }

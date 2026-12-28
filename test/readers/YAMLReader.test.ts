@@ -105,4 +105,24 @@ $$.suite('YAMLReader', () => {
     $$.throws(() => $$.create('---\nroot: &root\n  child: *root'))
   })
 
+  $$.test('document marker after comments and directives', () => {
+    for (const prefix of ['', ' \n\t', '# a\n', '%YAML 1.2\n', '# a\r\n\r\n  # b\n%YAML 1.2\n']) {
+      $$.deepEqual($$.create(prefix + '---\nroot: a').end({ headless: true }), '<root>a</root>')
+    }
+  })
+
+  $$.test('strings without a document marker are rejected quickly', async () => {
+    for (const char of ['%', '#', '%\n', '\n']) {
+      const str = char.repeat(28)
+      const start = performance.now()
+      $$.throws(() => $$.create(str))
+      $$.throws(() => $$.convert(str, { format: 'object' }))
+      $$.throws(() => $$.create().ele('r').ele(str))
+      const stream = $$.createCB()
+      await $$.expectCBError(stream, () => stream.ele('r').ele(str))
+      // takes many seconds if matching backtracks exponentially
+      $$.deepEqual(performance.now() - start < 1000, true)
+    }
+  })
+
 })
