@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file. This project adheres to [Semantic Versioning](http://semver.org/#semantic-versioning-200).
 
-## [Unreleased]
+## [5.1.5] - 2026-12-28
 
 ### Security
 
@@ -424,3 +424,4 @@ All notable changes to this project are documented in this file. This project ad
 [5.1.1]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.0...v5.1.1
 [5.1.3]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.1...v5.1.3
 [5.1.4]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.3...v5.1.4
+[5.1.5]: https://github.com/oozcitak/xmlbuilder2/compare/v5.1.4...v5.1.5
