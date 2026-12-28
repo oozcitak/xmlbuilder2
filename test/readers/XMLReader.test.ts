@@ -66,4 +66,10 @@ $$.suite('XMLReader', () => {
     $$.deepEqual([a, a.firstChild, c].map(n => n.namespaceURI), ['d1', 'p1', 'd1'])
   })
 
+  $$.test('brackets inside the DocType internal subset', () => {
+    for (const subset of ['<!ENTITY e "]><e>">', "<!ENTITY e ']><e>'>", '<!-- ]><e> -->', '<?pi ]><e> ?>']) {
+      $$.deepEqual($$.create(`<!DOCTYPE r [${subset}]><r/>`).end({ headless: true }), '<!DOCTYPE r><r/>')
+    }
+  })
+
 })

@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file. This project ad
 - Checking whether a string is a YAML document no longer takes exponential time for strings such as a long run of `%` or `#` characters.
 - Parsing deeply nested XML no longer takes quadratic time.
 - DocType public identifiers containing `"`, and system identifiers containing both `"` and `'`, are now rejected, so they can no longer end early and inject markup.
+- A `]` inside a quoted value, comment or processing instruction of the DocType internal subset no longer ends the subset early, which could make well-formed documents parse into a different tree.
 
 ## [5.1.4] - 2026-12-17
 
