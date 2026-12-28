@@ -18,7 +18,7 @@ Creates and serializes an attribute node.
 <summary><code><strong>att</strong>(<code>namespace</code>: string, <code>name</code>: string, <code>value</code>: string)</code></summary>
 <br/>
 
-Creates and serializes an element attribute with the given namespace URI, name and 
+Creates and serializes an element attribute with the given namespace URI, name and
 value.
 
 * `namespace` - namespace URI
@@ -28,7 +28,7 @@ value.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -46,7 +46,7 @@ xmlBuilder.ele('root').att('http://example.com/ns1', 'att', 'val').end();
 <summary><code><strong>att</strong>(<code>name</code>: string, <code>value</code>: string)</code></summary>
 <br/>
 
-Creates and serializes an element attribute with the given name and 
+Creates and serializes an element attribute with the given name and
 value.
 
 * `name` - attribute name
@@ -55,7 +55,7 @@ value.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -80,7 +80,7 @@ Creates element attributes from each key/value pair of the given object.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -109,7 +109,7 @@ Creates and serializes a new comment node.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -140,7 +140,7 @@ Creates and serializes a new CDATA node.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -174,7 +174,7 @@ Creates and serializes the XML declaration.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -210,13 +210,13 @@ Creates a new DocType node and inserts it into the document.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
 });
 
-xmlBuilder.dtd({ 
+xmlBuilder.dtd({
     name: 'HTML',
     pubID: '-//W3C//DTD HTML 4.01//EN',
     sysID: 'http://www.w3.org/TR/html4/strict.dtd'}
@@ -240,7 +240,7 @@ Creates and serializes a new element node.
 <summary><code><strong>ele</strong>(<code>namespace</code>: string, <code>name</code>: string, <code>attributes</code>?: object)</code></summary>
 <br/>
 
-Creates a new element node with the given namespace URI, tag name and 
+Creates a new element node with the given namespace URI, tag name and
 attributes.
 
 * `namespace` - namespace URI
@@ -250,7 +250,7 @@ attributes.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -280,7 +280,7 @@ Creates a new element node with the given tag name and attributes.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -311,7 +311,7 @@ page for details.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -341,7 +341,7 @@ the string and creates new nodes under the current node.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -380,7 +380,7 @@ Creates a new processing instruction node with the given target and content.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -407,7 +407,7 @@ Creates new processing instructions from the key/value pairs of the given object
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -435,7 +435,7 @@ Creates new processing instructions from the given string array.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -467,7 +467,7 @@ Creates and serializes a new text node.
 ```js
 const { createCB } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true
@@ -489,7 +489,7 @@ Imports and serializes a node. Descendant nodes and
 attributes will also be imported.
 
 {% capture cb_note %}
-  The node will be cloned before being imported and this clone will be 
+  The node will be cloned before being imported and this clone will be
   inserted into the document; not the original node.
 {% endcapture %}
 {% include note.html content=cb_note %}
@@ -497,7 +497,7 @@ attributes will also be imported.
 {% capture cb_note %}
   If the imported node is a document, its document element node will be
   imported. If the imported node is a document fragment, its child nodes will be
-  imported. 
+  imported.
 {% endcapture %}
 {% include note.html content=cb_note %}
 
@@ -510,7 +510,7 @@ attributes will also be imported.
 ```js
 const { createCB, create } = require('xmlbuilder2');
 
-const xmlBuilder = createCB({ 
+const xmlBuilder = createCB({
   data: (chunk) => console.log(chunk)
   end: () => { },
   prettyPrint: true

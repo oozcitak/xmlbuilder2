@@ -62,4 +62,15 @@ $$.suite('dtd()', () => {
       `)
   })
 
+  $$.test('identifiers which cannot be quoted', () => {
+    const root = $$.create().ele('root')
+    $$.throws(() => root.dtd({ pubID: 'pub"><!ENTITY x SYSTEM "file:///x"><!--', sysID: 'sys' }))
+    $$.throws(() => root.dtd({ pubID: 'a"b' }))
+    $$.throws(() => root.dtd({ sysID: `a'"><evil/>` }))
+    $$.throws(() => $$.create(`<!DOCTYPE root PUBLIC 'a"><evil/>' "sys"><root/>`))
+    $$.throws(() => $$.create({ invalidCharReplacement: '"' }).dtd({ pubID: 'a\0' }))
+    $$.deepEqual(root.dtd({ pubID: "it's", sysID: "it's" }).doc().end({ headless: true }),
+      `<!DOCTYPE root PUBLIC "it's" "it's"><root/>`)
+  })
+
 })

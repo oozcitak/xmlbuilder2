@@ -375,7 +375,8 @@ $$.suite('XMLWriter with namespaces', () => {
     $$.throws(() => ele1.end({ wellFormed: true }))
     const ele2 = $$.create().ele('ns', 'root').dtd({ sysID: '\0' })
     $$.throws(() => ele2.end({ wellFormed: true }))
-    const ele3 = $$.create().ele('ns', 'root').dtd({ sysID: '\'quote mismatch"' })
+    const ele3 = $$.create().ele('ns', 'root').dtd({ sysID: 'sys' })
+    Object.defineProperty(ele3.doc().first().node, "systemId", { value: '\'quote mismatch"' })
     $$.throws(() => ele3.end({ wellFormed: true }))
   })
 
