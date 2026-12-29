@@ -1133,7 +1133,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
     const data = serializer && serializer.cdata ? serializer.cdata(node.data) : node.data
     if (data === undefined) return
 
-    if (requireWellFormed && (data.indexOf("]]>") !== -1)) {
+    if (requireWellFormed && (!xml_isLegalChar(data) || data.indexOf("]]>") !== -1)) {
       throw new Error("CDATA contains invalid characters (well-formed required).")
     }
 

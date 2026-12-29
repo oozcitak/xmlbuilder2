@@ -186,6 +186,12 @@ $$.suite('well-formed checks', () => {
     await $$.expectCBError(xmlStream, () => xmlStream.dat(']]>'))
   })
 
+  $$.test('invalid cdata node - illegal character', async () => {
+    const xmlStream = $$.createCB({ wellFormed: true })
+    xmlStream.ele('ns', 'root')
+    await $$.expectCBError(xmlStream, () => xmlStream.dat('a\0b'))
+  })
+
   $$.test('same attribute', async () => {
     const xmlStream = $$.createCB({ wellFormed: true })
     xmlStream.ele('ns', 'root').att('name', 'val').att('name2', 'val')
