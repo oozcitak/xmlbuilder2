@@ -279,6 +279,12 @@ export class XMLBuilderCBImpl extends EventEmitter implements XMLBuilderCB {
       return this
     }
 
+    if (this._options.wellFormed && (!xml_isLegalChar(node.data) ||
+      node.data.indexOf("]]>") !== -1)) {
+      this.emit("error", new Error("CDATA contains invalid characters (well-formed required)."))
+      return this
+    }
+
     this._push(this._writer.cdata(node.data))
     return this
   }

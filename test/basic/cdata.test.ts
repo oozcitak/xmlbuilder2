@@ -17,4 +17,11 @@ $$.suite('dat()', () => {
       `)
   })
 
+  $$.test('well-formed check rejects illegal characters', () => {
+    $$.throws(
+      () => $$.create().ele('root').dat('a\0b').end({ headless: true, wellFormed: true }),
+      /CDATA contains invalid characters \(well-formed required\)/
+    )
+  })
+
 })
