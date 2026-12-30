@@ -1289,8 +1289,15 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
            * We deviate from the spec here. Otherwise a prefix is generated for
            * all attributes with namespaces.
            */
+        } else if (candidatePrefix === null && attr.prefix !== null &&
+          localPrefixesMap[attr.prefix] === attributeNamespace) {
+          /**
+           * The attribute's own prefix is already declared on this element for
+           * a previous attribute. It must not be declared again.
+           */
+          candidatePrefix = attr.prefix
         } else if (candidatePrefix === null) {
-          if (attr.prefix !== null &&
+          if (attr.prefix !== null && !(attr.prefix in localPrefixesMap) &&
             (!map.hasPrefix(attr.prefix) ||
               map.has(attr.prefix, attributeNamespace))) {
             /**
@@ -1300,6 +1307,7 @@ export abstract class BaseWriter<T extends BaseWriterOptions, U extends XMLSeria
              * Follow developments to the spec.
              */
             candidatePrefix = attr.prefix
+            localPrefixesMap[candidatePrefix] = attributeNamespace
           } else {
             /**
              * 3.5.3.1. Let candidate prefix be the result of generating a prefix

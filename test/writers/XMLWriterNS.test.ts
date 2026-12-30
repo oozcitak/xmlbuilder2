@@ -450,4 +450,29 @@ $$.suite('XMLWriter with namespaces', () => {
     $$.deepEqual($$.convert('<root xmlns="u1"><p:child xmlns:p="u1"/></root>', { headless: true }), '<root xmlns="u1"><child xmlns:p="u1"/></root>')
   })
 
+  $$.test('attributes with the same undeclared namespace', () => {
+    const doc = $$.create(
+      '<manifest xmlns:android="uri"><application android:label="App" android:icon="@mipmap/ic" android:name=".A"/></manifest>')
+    $$.deepEqual(doc.root().first().toString(),
+      '<application xmlns:android="uri" android:label="App" android:icon="@mipmap/ic" android:name=".A"/>')
+    $$.deepEqual(doc.root().first().toString({ wellFormed: true }),
+      '<application xmlns:android="uri" android:label="App" android:icon="@mipmap/ic" android:name=".A"/>')
+
+    // each element declares the prefix once
+    const ele = $$.create().ele('root')
+      .ele('a').att('uri', 'p:x', '1').att('y', '2').att('uri', 'p:z', '3').up()
+      .ele('b').att('uri', 'p:x', '4').att('uri', 'p:z', '5').up()
+    $$.deepEqual(ele.toString(), '<root>' +
+      '<a xmlns:p="uri" p:x="1" y="2" p:z="3"/>' +
+      '<b xmlns:p="uri" p:x="4" p:z="5"/>' +
+      '</root>')
+  })
+
+  $$.test('attributes with the same prefix and different undeclared namespaces', () => {
+    const ele = $$.create().ele('root')
+      .att('uri1', 'p:x', '1').att('uri2', 'p:y', '2').att('uri1', 'p:z', '3').att('uri2', 'p:t', '4')
+    $$.deepEqual(ele.toString(),
+      '<root xmlns:p="uri1" p:x="1" xmlns:ns1="uri2" ns1:y="2" p:z="3" ns1:t="4"/>')
+  })
+
 })
