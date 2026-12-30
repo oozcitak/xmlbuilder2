@@ -11,10 +11,27 @@ import { BaseReader } from "./BaseReader"
 import { NamespaceScope } from "../builder/NamespaceScope"
 import { whitespaceOnlyRegex } from "../constants"
 
+// comments, processing instructions, internal general entity declarations and
+// other literals of an internal DTD subset; for entities the first capture
+// group is the name, second or third is the value
+const entityDeclRegex = /<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!ENTITY\s+([^\s%]+)\s+(?:"([^"]*)"|'([^']*)')\s*>|"[^"]*"|'[^']*'/g
+const entityRefRegex = /&([^\s&;]+);/g
+const charRefRegex = /&#[^\s&;]+;/g
+
+// Entities may expand to this many characters in total, or to this many times
+// the length of the document if that is longer. This stops small documents with
+// nested entities from using up all memory.
+const maxEntityExpansion = 8 * 1024 * 1024
+const maxEntityAmplification = 100
+
 /**
  * Parses XML nodes from an XML document string.
  */
 export class XMLReader extends BaseReader<string> {
+
+  /** Declared entities. The value is `null` while an entity is being expanded. */
+  private _entities = new Map<string, { value: string | null, expanded: boolean }>()
+  private _entityBudget = 0
 
   /**
    * Parses the given document representation.
@@ -23,6 +40,9 @@ export class XMLReader extends BaseReader<string> {
    * @param str - XML document string to parse
    */
   _parse(node: XMLBuilder, str: string): XMLBuilder {
+    this._entities.clear()
+    this._entityBudget = Math.max(maxEntityExpansion, str.length * maxEntityAmplification)
+
     const lexer = new XMLStringLexer(str)
     const tokens: XMLToken[] = []
     for (let token = lexer.nextToken(); token.type !== TokenType.EOF; token = lexer.nextToken()) {
@@ -77,6 +97,7 @@ export class XMLReader extends BaseReader<string> {
           break
         case TokenType.DocType:
           const doctype = <DocTypeToken>token
+          if (doctype.internalSubset) this._readEntities(doctype.internalSubset)
           context = this.docType(context, this.sanitize(doctype.name), this.sanitize(doctype.pubId), this.sanitize(doctype.sysId)) || context
           break
         case TokenType.CDATA:
@@ -176,6 +197,61 @@ export class XMLReader extends BaseReader<string> {
     }
 
     return lastChild
+  }
+
+  /**
+   * Reads internal general entity declarations.
+   *
+   * @param subset - internal subset of the document type declaration
+   */
+  private _readEntities(subset: string): void {
+    for (const [, name, value1, value2] of subset.matchAll(entityDeclRegex)) {
+      // the first declaration of an entity is binding
+      if (name === undefined || this._entities.has(name)) continue
+      // character references are expanded in the declaration, entity references
+      // are expanded where the entity is used
+      const value = this.sanitize(value1 ?? value2).replace(charRefRegex, ref => super._decodeText(ref))
+      this._entities.set(name, { value, expanded: false })
+    }
+  }
+
+  /**
+   * Decodes serialized text. Entities declared in the internal DTD subset are
+   * replaced with their values. A value is inserted as text even if it contains
+   * markup.
+   *
+   * @param text - text value to serialize
+   */
+  _decodeText(text: string): string {
+    if (text == null || this._entities.size === 0) return super._decodeText(text)
+
+    return text.replace(entityRefRegex, (ref, name) => {
+      const decoded = super._decodeText(ref)
+      return decoded === ref ? this._expandEntity(name) ?? ref : decoded
+    })
+  }
+
+  /**
+   * Returns the replacement text of a declared entity, or `undefined` if the
+   * entity is not declared.
+   *
+   * @param name - entity name
+   */
+  private _expandEntity(name: string): string | undefined {
+    const entity = this._entities.get(name)
+    if (entity === undefined) return undefined
+    if (entity.value === null) throw new Error("Entity refers to itself: " + name)
+
+    if (!entity.expanded) {
+      const value = entity.value
+      entity.value = null
+      entity.value = this._decodeText(value)
+      entity.expanded = true
+    }
+
+    this._entityBudget -= entity.value.length
+    if (this._entityBudget < 0) throw new Error("Entity expansion limit exceeded.")
+    return entity.value
   }
 
   /**
