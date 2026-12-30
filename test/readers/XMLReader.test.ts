@@ -59,6 +59,25 @@ $$.suite('XMLReader', () => {
     $$.deepEqual([ab, b].map(n => n.attributes.item(0).namespaceURI), ['p2', 'p1'])
   })
 
+  $$.test('local namespace redeclarations apply to preceding attributes', () => {
+    const doc = $$.create('<root xmlns:p="http://parent.example"><child p:attr="1" xmlns:p="http://child.example"/></root>')
+    const child = doc.first().first()
+    const attr = (child.node as any).attributes.item(0)
+    $$.deepEqual(attr.name, 'p:attr')
+    $$.deepEqual(attr.namespaceURI, 'http://child.example')
+    $$.deepEqual(child.toString(), '<child p:attr="1" xmlns:p="http://child.example"/>')
+
+    const unbound = $$.create('<root xmlns:p="http://parent.example"><child p:attr="1" xmlns:p=""/></root>')
+    const unboundAttr = (unbound.first().first().node as any).attributes.item(0)
+    $$.deepEqual(unboundAttr.name, 'p:attr')
+    $$.deepEqual(unboundAttr.namespaceURI, null)
+
+    const mixed = $$.create('<root xmlns:p="p1" xmlns:q="q1"><child p:a="1" q:b="2" xmlns:p="p2"/></root>')
+    const mixedAttrs = (mixed.first().first().node as any).attributes
+    $$.deepEqual(mixedAttrs.item(0).namespaceURI, 'p2')
+    $$.deepEqual(mixedAttrs.item(1).namespaceURI, 'q1')
+  })
+
   $$.test('parsed elements inherit namespaces of the parent node', () => {
     const parent = $$.create().ele('d1', 'r').att('xmlns:p', 'p1').ele('mid')
     parent.ele('<a><p:b/></a><c/>')

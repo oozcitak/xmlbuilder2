@@ -146,12 +146,14 @@ export class XMLReader extends BaseReader<string> {
             } else if (attPrefix !== null) {
               // Default namespaces never apply to attributes, but a prefix
               // may be bound to the same URI as the default namespace.
-              attNamespace = scope.lookup(elementNode.node, attPrefix)
-              if (attNamespace === null) {
+              if (attPrefix === "xml") {
+                // the xml prefix is implicitly bound
+                attNamespace = infraNamespace.XML
+              } else if (attPrefix in nsDeclarations) {
                 attNamespace = nsDeclarations[attPrefix] || null
+              } else {
+                attNamespace = scope.lookup(elementNode.node, attPrefix)
               }
-              // the xml prefix is implicitly bound
-              if (attPrefix === "xml") attNamespace = infraNamespace.XML
             }
 
             if (attNamespace !== null)
